@@ -1,0 +1,48 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-disc-hero">
+  <div class="ppdc-disc-emblem"><i class="fa-solid fa-lightbulb"></i></div>
+  <div>
+    <div class="ppdc-disc-kicker">{{kicker}}</div>
+    <div class="ppdc-disc-title">{{localize "PPDC.Dialogs.InstantDiscoveryHeading"}}</div>
+    <div class="ppdc-banner-desc">{{subtitle}}</div>
+  </div>
+</div>
+
+<div class="ppdc-app-body" style="overflow-y:auto;">
+  {{#each discoveries}}
+  <div class="ppdc-disc-card r-{{this.recipe.rarity}}">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img class="ppdc-thumb r-{{this.recipe.rarity}}" src="{{this.recipe.img}}" alt="" />
+      <div style="flex:1;min-width:0;">
+        <div class="ppdc-detail-title" style="font-size:20px;">{{this.recipe.name}}</div>
+        <div class="ppdc-row-sub">
+          <span class="ppdc-rarity-text r-{{this.recipe.rarity}}">{{this.rarityLabel}}</span>
+          <span>• {{this.recipe.itemType}}</span>
+          <span>• {{this.workshopLabel}}</span>
+        </div>
+      </div>
+      <a class="ppdc-content-link" data-action="openItem" data-uuid="{{this.recipe.uuid}}">
+        <i class="fa-solid fa-suitcase"></i> {{localize "PPDC.UI.ViewItem"}}
+      </a>
+    </div>
+    <div class="ppdc-disc-parts">
+      {{#each this.parts}}
+      <span class="ppdc-pill {{#if this.isStudied}}gold{{else}}ok{{/if}}">
+        <i class="fa-solid {{#if this.isStudied}}fa-star{{else}}fa-check{{/if}}"></i>
+        {{this.label}}
+      </span>
+      {{/each}}
+    </div>
+  </div>
+  {{/each}}
+</div>
+
+<div class="ppdc-app-footer">
+  <button type="button" class="ppdc-btn primary" style="flex:1;" data-action="openCrafting">
+    <i class="fa-solid fa-hammer"></i> {{localize "PPDC.Dialogs.OpenCraftingTab"}}
+  </button>
+  <button type="button" class="ppdc-btn" data-action="closeDialog">
+    {{localize "PPDC.UI.Close"}}
+  </button>
+</div>
+</div>

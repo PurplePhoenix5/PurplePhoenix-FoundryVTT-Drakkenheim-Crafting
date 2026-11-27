@@ -1,0 +1,28 @@
+<div class="ppdc-chat-card dnd5e2">
+  <div class="ppdc-chat-head">
+    <img class="ppdc-thumb r-{{rarity}}" src="{{img}}" alt="" />
+    <div style="flex:1;min-width:0;">
+      <div class="ppdc-chat-kicker">{{kicker}}</div>
+      <div class="ppdc-chat-title">{{title}}</div>
+    </div>
+  </div>
+
+  <div class="ppdc-chat-text">{{body}}</div>
+
+  {{#if uuidLink}}
+  <div class="ppdc-chat-list">
+    <div class="ppdc-chat-list-row">
+      <img src="{{img}}" alt="" />
+      <span style="flex:1;">{{uuidLink}}</span>
+      <span class="ppdc-rarity-text r-{{rarity}}" style="font-size:11px;">{{rarityLabel}}</span>
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if consumptions.length}}
+  <div style="font-size:11px;color:var(--ppdc-text-dim);margin-top:2px;">
+    <strong>{{localize "PPDC.Chat.ConsumedComponents"}}:</strong>
+    {{#each consumptions}}{{this.name}}{{#unless @last}}, {{/unless}}{{/each}}
+  </div>
+  {{/if}}
+</div>

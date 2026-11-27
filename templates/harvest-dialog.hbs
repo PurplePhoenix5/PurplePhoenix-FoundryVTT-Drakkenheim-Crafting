@@ -1,0 +1,109 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-app-body">
+  {{#if profile}}
+  <div class="ppdc-banner-card" style="justify-content:flex-start;gap:10px;">
+    <img class="ppdc-thumb r-{{profile.rarity}}" src="{{profile.img}}" alt="" />
+    <div style="flex:1;min-width:0;">
+      <div class="ppdc-banner-title">{{profile.name}}</div>
+      <div class="ppdc-row-sub">
+        <span class="ppdc-pill">CR {{profile.cr}}</span>
+        <span class="ppdc-pill"><span class="ppdc-rarity-text r-{{profile.rarity}}">{{profile.rarityLabel}}</span></span>
+        <span class="ppdc-pill">{{profile.creatureTypeLabel}}</span>
+        {{#if profile.parsedFromMod}}
+        <span class="ppdc-pill ok">Official MoD</span>
+        {{else}}
+        <span class="ppdc-pill">Standard Parts</span>
+        {{/if}}
+      </div>
+    </div>
+    <button type="button" class="ppdc-btn sm" data-action="pickAnotherToken" title="Click a different monster token on the canvas">
+      <i class="fa-solid fa-crosshairs"></i> {{localize "PPDC.Dialogs.HarvestPickAnother"}}
+    </button>
+  </div>
+
+  <div class="ppdc-section-heading">
+    <span>Harvestable Components ({{profile.parts.length}})</span>
+    <span class="ppdc-heading-meta">{{localize "PPDC.Dialogs.HarvestRuleHint"}}</span>
+  </div>
+
+  <div class="ppdc-harvest-grid">
+    {{#each profile.parts}}
+    <div class="ppdc-harvest-card {{#if this.selected}}selected{{/if}}" data-action="selectPart" data-part-key="{{this.key}}" title="Click to select, double-click to harvest">
+      <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
+      <div class="ppdc-row-main">
+        <div class="ppdc-row-title" style="font-size:12px;">{{this.label}}</div>
+        <div class="ppdc-row-sub">
+          <span>{{this.categoryLabel}}</span>
+          <span>• {{this.rarityLabel}}</span>
+          {{#if this.vesselNote}}<span>• Req: {{this.vesselNote}}</span>{{/if}}
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  {{#if isAnimusSelected}}
+  {{#if eligibleVessels.length}}
+  <div class="ppdc-banner-card" style="gap:10px;padding:7px 10px;">
+    <div style="display:flex;align-items:center;gap:7px;white-space:nowrap;">
+      <i class="fa-solid fa-gem" style="color:var(--ppdc-gold);"></i>
+      <span style="font-weight:700;font-size:12px;">{{localize "PPDC.Dialogs.HarvestVesselLabel"}}:</span>
+    </div>
+    <select class="ppdc-select" style="flex:1;" data-action="selectVessel">
+      {{#each eligibleVessels}}
+      <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.optionLabel}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{else}}
+  <div class="ppdc-notice warn">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>{{vesselMissingText}}</span>
+  </div>
+  {{/if}}
+  {{/if}}
+
+  {{#if harvestedLog.length}}
+  <div class="ppdc-notice info" style="padding:5px 9px;font-size:11.5px;">
+    <i class="fa-solid fa-check"></i>
+    <span>
+      <strong>Harvested:</strong>
+      {{#each harvestedLog}}{{this.recipientName}} ({{this.partLabel}}){{#unless @last}}, {{/unless}}{{/each}}
+    </span>
+  </div>
+  {{/if}}
+
+  {{else}}
+  <div class="ppdc-empty">
+    <i class="fa-solid fa-crosshairs"></i>
+    <span>{{localize "PPDC.Dialogs.HarvestNoToken"}}</span>
+    <button type="button" class="ppdc-btn primary" data-action="pickAnotherToken">
+      <i class="fa-solid fa-crosshairs"></i> {{localize "PPDC.Dialogs.HarvestPickFromCanvas"}}
+    </button>
+  </div>
+  {{/if}}
+
+  {{#if isGM}}
+  <div class="ppdc-toolbar" style="gap:8px;padding:4px 8px;">
+    <span style="font-size:11px;color:var(--ppdc-text-dim);white-space:nowrap;">GM Off-Map Override:</span>
+    <select class="ppdc-select" style="flex:1;height:24px;font-size:11.5px;" data-action="selectCompendiumMonster">
+      <option value="">— Switch to Compendium Monster —</option>
+      {{#each compendiumMonsters}}
+      <option value="{{this.uuid}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
+</div>
+
+<div class="ppdc-app-footer">
+  <select class="ppdc-select" style="flex:1;" data-action="selectRecipient">
+    {{#each recipients}}
+    <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+    {{/each}}
+  </select>
+  <button type="button" class="ppdc-btn primary" data-action="addComponent" {{#unless canAdd}}disabled{{/unless}}>
+    <i class="fa-solid fa-plus"></i> {{localize "PPDC.Dialogs.HarvestAddComponent"}}
+  </button>
+</div>
+</div>

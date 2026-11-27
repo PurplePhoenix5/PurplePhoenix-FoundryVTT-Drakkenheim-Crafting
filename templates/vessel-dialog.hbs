@@ -1,0 +1,54 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-app-body">
+  <div class="ppdc-toolbar" style="justify-content:space-between;">
+    <span style="font-weight:700;font-size:12px;">{{localize "PPDC.Dialogs.VesselRarity"}}:</span>
+    <select class="ppdc-select" data-action="changeRarity">
+      {{#each rarityOptions}}
+      <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="ppdc-banner-desc" style="padding:0 2px;">{{hintText}}</div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-gem"></i>
+      <span>Eligible Components</span>
+      <span class="ppdc-hdr-meta">{{selectedCountText}}</span>
+    </div>
+    <div class="ppdc-table-body" style="max-height:290px;">
+      {{#if candidates.length}}
+      {{#each candidates}}
+      <label class="ppdc-row clickable r-{{this.rarity}} {{#if this.checked}}selected{{/if}}">
+        <input type="checkbox" data-action="toggleUnit" data-unit-id="{{this.unitId}}" {{#if this.checked}}checked{{/if}} {{#if this.disabled}}disabled{{/if}} />
+        <img class="ppdc-thumb sm r-{{this.rarity}}" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title" style="font-size:12.5px;">
+            {{this.name}}
+            {{#if this.isPartyPool}}<span class="ppdc-pill party">Party</span>{{/if}}
+          </div>
+          <div class="ppdc-row-sub">
+            <span class="ppdc-rarity-text r-{{this.rarity}}">{{this.rarityLabel}}</span>
+            <span>• {{this.categoryLabel}}</span>
+          </div>
+        </div>
+      </label>
+      {{/each}}
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-gem"></i>
+        <span>No components of {{targetRarityLabel}} rarity or higher available.</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>
+
+<div class="ppdc-app-footer">
+  <button type="button" class="ppdc-btn" data-action="closeDialog">{{localize "PPDC.UI.Cancel"}}</button>
+  <button type="button" class="ppdc-btn primary" data-action="createVessel" {{#unless canCreate}}disabled{{/unless}}>
+    <i class="fa-solid fa-gem"></i> {{localize "PPDC.Dialogs.VesselCreate"}}
+  </button>
+</div>
+</div>

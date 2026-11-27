@@ -1,0 +1,1334 @@
+/* ==========================================================================
+   PurplePhoenix Drakkenheim Crafting — Native Foundry V14 / dnd5e v6 / Tidy5e Quadrone Styles
+   Inherits all Tidy5e (--t5e-*) & dnd5e (--dnd5e-*) theme & preference color variables dynamically!
+   ========================================================================== */
+
+/* Fallback theme tokens for non-Tidy5e windows / dialogs;
+   when inside .tidy5e-sheet OR when applyTidyTheme() sets inline vars from Tidy5e preferences,
+   Tidy5e's exact user/world accent & rarity colors take priority automatically. */
+.ppdc-root,
+.ppdc-app,
+.ppdc-chat-card {
+  --ppdc-accent: var(--t5e-theme-color-default, var(--dnd5e-color-maroon, #741b2b));
+  --ppdc-accent-darker: var(--t5e-theme-color-darker, color-mix(in oklab, var(--ppdc-accent) 78%, black));
+  --ppdc-accent-lighter: var(--t5e-theme-color-lighter, color-mix(in oklab, var(--ppdc-accent) 82%, white));
+  --ppdc-accent-fg: var(--t5e-theme-color-foreground, #ffffff);
+  --ppdc-gold: var(--t5e-color-text-gold, var(--dnd5e-color-gold, #c0ad81));
+  --ppdc-gold-muted: var(--t5e-color-palette-gold-45, #73633f);
+  --ppdc-gold-border: var(--t5e-color-palette-gold-35, rgba(159, 146, 117, 0.42));
+
+  --ppdc-surface-base: var(--t5e-component-card-darker, var(--dnd5e-background-parchment, #1a1b20));
+  --ppdc-surface-card: var(--t5e-component-card-default, var(--dnd5e-background-card, #282a30));
+  --ppdc-surface-hover: var(--t5e-component-card-lighter, #2f3238);
+  --ppdc-surface-field: var(--t5e-component-field-background, #16181d);
+
+  --ppdc-text: var(--t5e-color-text-default, var(--color-text-primary, #ffffff));
+  --ppdc-text-muted: var(--t5e-color-text-lighter, var(--color-text-secondary, #cfd2da));
+  --ppdc-text-dim: var(--t5e-color-text-lightest, #999999);
+
+  --ppdc-border: var(--t5e-component-pill-border, var(--color-border-light-tertiary, #4b4a44));
+  --ppdc-border-strong: var(--t5e-component-field-border, #7a7a7a);
+  --ppdc-divider: var(--t5e-table-row-divider, rgba(224, 216, 212, 0.2));
+
+  --ppdc-rarity-common: var(--t5e-color-rarity-common, #9f9275);
+  --ppdc-rarity-uncommon: var(--t5e-color-rarity-uncommon, #72ad11);
+  --ppdc-rarity-rare: var(--t5e-color-rarity-rare, #247cb2);
+  --ppdc-rarity-veryrare: var(--t5e-color-rarity-veryrare, #b875eb);
+  --ppdc-rarity-legendary: var(--t5e-color-rarity-legendary, #ffb62a);
+
+  --ppdc-ok-border: #376d47;
+  --ppdc-ok-bg: rgba(27, 75, 41, 0.42);
+  --ppdc-ok-text: #8be2a6;
+
+  --ppdc-warn-border: #b36319;
+  --ppdc-warn-bg: rgba(179, 99, 25, 0.22);
+  --ppdc-warn-text: #ffd580;
+
+  --ppdc-party-border: #247cb2;
+  --ppdc-party-bg: rgba(36, 124, 178, 0.22);
+  --ppdc-party-text: #a8d8f5;
+
+  --ppdc-font-title: var(--t5e-font-family-title, var(--dnd5e-font-modesto, "Modesto Condensed", serif));
+  --ppdc-font-ui: var(--t5e-font-family-default, var(--dnd5e-font-roboto-condensed, "Roboto Condensed", Roboto, sans-serif));
+  --ppdc-font-body: var(--t5e-font-family-longform, "Signika", Roboto, sans-serif);
+
+  font-family: var(--ppdc-font-ui);
+  color: var(--ppdc-text);
+}
+
+/* Light mode adjustments when Foundry / Tidy5e sheet uses .theme-light */
+.theme-light .ppdc-root,
+.theme-light.ppdc-app,
+.theme-light .ppdc-chat-card,
+.ppdc-root.theme-light,
+.ppdc-app.theme-light {
+  --ppdc-surface-base: var(--t5e-component-card-darker, #ebe5dc);
+  --ppdc-surface-card: var(--t5e-component-card-default, #f8f4f1);
+  --ppdc-surface-hover: var(--t5e-component-card-lighter, #ffffff);
+  --ppdc-surface-field: var(--t5e-component-field-background, #ffffff);
+  --ppdc-text: var(--t5e-color-text-default, #191813);
+  --ppdc-text-muted: var(--t5e-color-text-lighter, #4b4a44);
+  --ppdc-text-dim: var(--t5e-color-text-lightest, #7a7971);
+  --ppdc-border: var(--t5e-component-pill-border, #c9c7b8);
+  --ppdc-border-strong: var(--t5e-component-field-border, #9f9275);
+  --ppdc-divider: var(--t5e-table-row-divider, rgba(0, 0, 0, 0.14));
+  --ppdc-ok-bg: rgba(32, 91, 21, 0.14);
+  --ppdc-ok-text: #1c5c19;
+  --ppdc-warn-bg: rgba(179, 99, 25, 0.14);
+  --ppdc-warn-text: #7a4207;
+  --ppdc-party-bg: rgba(36, 124, 178, 0.14);
+  --ppdc-party-text: #164f73;
+}
+
+/* Standalone ApplicationV2 Windows */
+.ppdc-app .window-content {
+  padding: 0;
+  background: var(--ppdc-surface-base);
+  color: var(--ppdc-text);
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  overflow: hidden;
+}
+
+.ppdc-modal-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ppdc-app-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ppdc-app-footer {
+  padding: 8px 12px;
+  background: color-mix(in oklab, var(--ppdc-surface-base) 86%, black);
+  border-top: 1px solid var(--ppdc-gold-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Main Crafting Container (inside Tidy5e Tab & Pop-Out Window)
+   ========================================================================== */
+
+.ppdc-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 460px;
+  padding: 4px 2px 6px 2px;
+}
+
+.ppdc-app .ppdc-workspace {
+  padding: 10px 12px 12px 12px;
+  min-height: 0;
+}
+
+/* Action Bar */
+.ppdc-action-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ppdc-sub-tabs {
+  display: inline-flex;
+  background: var(--ppdc-surface-field);
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ppdc-root button.ppdc-sub-tab,
+.ppdc-app button.ppdc-sub-tab,
+.ppdc-sub-tab {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ppdc-text-muted);
+  font-family: var(--ppdc-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.ppdc-root button.ppdc-sub-tab:hover,
+.ppdc-app button.ppdc-sub-tab:hover,
+.ppdc-sub-tab:hover {
+  color: var(--ppdc-text);
+  background: color-mix(in oklab, var(--ppdc-accent) 18%, transparent);
+}
+
+.ppdc-root button.ppdc-sub-tab.active,
+.ppdc-app button.ppdc-sub-tab.active,
+.ppdc-sub-tab.active {
+  background: var(--ppdc-accent);
+  color: var(--ppdc-accent-fg);
+  border-color: var(--ppdc-gold-muted);
+}
+
+.ppdc-sub-tab .ppdc-cnt {
+  font-size: 10.5px;
+  opacity: 0.8;
+  font-weight: 400;
+}
+
+.ppdc-root button.ppdc-party-toggle,
+.ppdc-app button.ppdc-party-toggle,
+.ppdc-party-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 4px;
+  background: var(--ppdc-surface-field);
+  border: 1px solid var(--ppdc-border);
+  color: var(--ppdc-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ppdc-root button.ppdc-party-toggle.active,
+.ppdc-app button.ppdc-party-toggle.active,
+.ppdc-party-toggle.active {
+  background: var(--ppdc-party-bg);
+  border-color: var(--ppdc-party-border);
+  color: var(--ppdc-party-text);
+}
+
+.ppdc-party-toggle .ppdc-switch {
+  width: 24px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--ppdc-border);
+  position: relative;
+  display: inline-block;
+  transition: background 0.15s;
+}
+
+.ppdc-party-toggle .ppdc-switch::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.15s;
+}
+
+.ppdc-party-toggle.active .ppdc-switch {
+  background: var(--ppdc-party-border);
+}
+
+.ppdc-party-toggle.active .ppdc-switch::after {
+  transform: translateX(11px);
+}
+
+.ppdc-action-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Native Buttons — explicit specificity so Tidy5e / Foundry resets never strip fill or border */
+.ppdc-root button.ppdc-btn,
+.ppdc-app button.ppdc-btn,
+.ppdc-chat-card button.ppdc-btn,
+.ppdc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: var(--ppdc-surface-field);
+  border: 1px solid var(--ppdc-border-strong);
+  color: var(--ppdc-text);
+  font-family: var(--ppdc-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  width: auto;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+.ppdc-root button.ppdc-btn:hover:not(:disabled),
+.ppdc-app button.ppdc-btn:hover:not(:disabled),
+.ppdc-chat-card button.ppdc-btn:hover:not(:disabled),
+.ppdc-btn:hover:not(:disabled) {
+  background: var(--ppdc-surface-hover);
+  border-color: var(--ppdc-gold);
+}
+
+.ppdc-btn i {
+  font-size: 11px;
+  color: var(--ppdc-gold);
+}
+
+.ppdc-root button.ppdc-btn.primary,
+.ppdc-app button.ppdc-btn.primary,
+.ppdc-chat-card button.ppdc-btn.primary,
+.ppdc-btn.primary {
+  background: var(--ppdc-accent);
+  border-color: var(--ppdc-accent-lighter);
+  color: var(--ppdc-accent-fg);
+}
+
+.ppdc-root button.ppdc-btn.primary:hover:not(:disabled),
+.ppdc-app button.ppdc-btn.primary:hover:not(:disabled),
+.ppdc-chat-card button.ppdc-btn.primary:hover:not(:disabled),
+.ppdc-btn.primary:hover:not(:disabled) {
+  background: var(--ppdc-accent-lighter);
+}
+
+.ppdc-root button.ppdc-btn.primary i,
+.ppdc-app button.ppdc-btn.primary i,
+.ppdc-btn.primary i {
+  color: var(--ppdc-accent-fg);
+}
+
+.ppdc-root button.ppdc-btn.gold-btn,
+.ppdc-app button.ppdc-btn.gold-btn,
+.ppdc-chat-card button.ppdc-btn.gold-btn,
+.ppdc-btn.gold-btn {
+  border-color: var(--ppdc-gold);
+  color: var(--ppdc-text);
+  background: color-mix(in oklab, var(--ppdc-gold) 14%, var(--ppdc-surface-field));
+}
+
+.ppdc-btn.icon-only {
+  width: 28px;
+  padding: 0;
+}
+
+.ppdc-btn.sm {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+
+.ppdc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Filter Utility Toolbar */
+.ppdc-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--ppdc-surface-card);
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+
+.ppdc-search-wrap {
+  position: relative;
+  flex: 1 1 170px;
+  min-width: 150px;
+  max-width: 260px;
+  display: flex;
+  align-items: center;
+}
+
+.ppdc-search-wrap i {
+  position: absolute;
+  left: 8px;
+  font-size: 11px;
+  color: var(--ppdc-text-dim);
+  pointer-events: none;
+}
+
+.ppdc-search-input {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px 0 26px;
+  background: var(--ppdc-surface-field);
+  border: 1px solid var(--ppdc-border-strong);
+  border-radius: 4px;
+  color: var(--ppdc-text);
+  font-family: var(--ppdc-font-body);
+  font-size: 12px;
+}
+
+.ppdc-search-input:focus {
+  border-color: var(--ppdc-accent);
+  outline: none;
+}
+
+.ppdc-select {
+  height: 26px;
+  padding: 0 6px;
+  background: var(--ppdc-surface-field);
+  border: 1px solid var(--ppdc-border-strong);
+  border-radius: 4px;
+  color: var(--ppdc-text);
+  font-family: var(--ppdc-font-ui);
+  font-size: 12px;
+}
+
+.ppdc-rarity-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+/* Native Pills */
+.ppdc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--ppdc-surface-field);
+  border: 1px solid var(--ppdc-border);
+  color: var(--ppdc-text-muted);
+  font-family: var(--ppdc-font-ui);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ppdc-root button.ppdc-pill.interactive,
+.ppdc-app button.ppdc-pill.interactive,
+.ppdc-pill.interactive {
+  border: 1px solid var(--ppdc-border-strong);
+  padding: 2px 7px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--ppdc-surface-field);
+  height: 24px;
+  min-height: 24px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ppdc-root button.ppdc-pill.interactive:hover,
+.ppdc-app button.ppdc-pill.interactive:hover,
+.ppdc-pill.interactive:hover {
+  background: var(--ppdc-surface-hover);
+}
+
+.ppdc-root button.ppdc-pill.interactive.active,
+.ppdc-app button.ppdc-pill.interactive.active,
+.ppdc-pill.interactive.active {
+  background: var(--ppdc-accent);
+  border-color: var(--ppdc-gold);
+  color: var(--ppdc-accent-fg) !important;
+}
+
+.ppdc-pill.gold {
+  border-color: var(--ppdc-gold-muted);
+  color: var(--ppdc-gold);
+  background: color-mix(in oklab, var(--ppdc-gold) 12%, transparent);
+}
+
+.ppdc-pill.ok {
+  border-color: var(--ppdc-ok-border);
+  background: var(--ppdc-ok-bg);
+  color: var(--ppdc-ok-text);
+  font-weight: 700;
+}
+
+.ppdc-pill.warn {
+  border-color: var(--ppdc-warn-border);
+  background: var(--ppdc-warn-bg);
+  color: var(--ppdc-warn-text);
+  font-weight: 700;
+}
+
+.ppdc-pill.party {
+  border-color: var(--ppdc-party-border);
+  background: var(--ppdc-party-bg);
+  color: var(--ppdc-party-text);
+  font-weight: 700;
+}
+
+.ppdc-pill.craftable-toggle {
+  margin-left: auto;
+}
+
+.ppdc-pill.craftable-toggle.active {
+  background: var(--ppdc-ok-bg);
+  border-color: var(--ppdc-ok-border);
+  color: var(--ppdc-ok-text) !important;
+}
+
+/* ==========================================================================
+   Master-Detail Recipes View
+   ========================================================================== */
+
+.ppdc-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(290px, 44%) 1fr;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .ppdc-split {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.ppdc-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding-right: 2px;
+  min-height: 0;
+}
+
+.ppdc-list-col.has-both-tables {
+  gap: 0;
+}
+
+.ppdc-list-col:not(.has-both-tables) > .ppdc-table {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ppdc-list-col.has-both-tables > .ppdc-ready-table {
+  flex: 0 0 var(--ppdc-ready-split, 42%);
+  min-height: 76px;
+  max-height: calc(100% - 86px);
+}
+
+.ppdc-list-col.has-both-tables > .ppdc-missing-table {
+  flex: 1 1 0%;
+  min-height: 76px;
+}
+
+.ppdc-v-resizer {
+  flex: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  position: relative;
+}
+
+.ppdc-v-resizer-grip {
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ppdc-border);
+  transition: background 0.12s ease, width 0.12s ease;
+}
+
+.ppdc-v-resizer:hover .ppdc-v-resizer-grip,
+.ppdc-v-resizer.dragging .ppdc-v-resizer-grip {
+  width: 68px;
+  background: var(--ppdc-gold);
+}
+
+.ppdc-v-resizer.dragging .ppdc-v-resizer-grip {
+  background: var(--ppdc-accent);
+}
+
+/* Native Tidy Table */
+.ppdc-table {
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  background: var(--ppdc-surface-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ppdc-table-header {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 3px 10px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ppdc-accent) 46%, var(--ppdc-surface-base)) 0%,
+    var(--ppdc-surface-card) 68%
+  );
+  border-bottom: 1px solid var(--ppdc-gold-border);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--ppdc-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ppdc-gold);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.ppdc-table-header.neutral {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ppdc-surface-hover) 90%, black) 0%,
+    var(--ppdc-surface-card) 100%
+  );
+  color: var(--ppdc-text-muted);
+}
+
+.ppdc-table-header .ppdc-hdr-meta {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--ppdc-text-dim);
+  text-transform: none;
+}
+
+.ppdc-table-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.ppdc-row {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid var(--ppdc-divider);
+  transition: background 0.1s ease;
+}
+
+.ppdc-row:last-child {
+  border-bottom: none;
+}
+
+.ppdc-row.clickable {
+  cursor: pointer;
+}
+
+.ppdc-row.clickable:hover {
+  background-color: color-mix(in oklab, var(--ppdc-accent) 12%, transparent);
+}
+
+/* Signature Tidy5e Rarity Left-to-Right Row Wash */
+.ppdc-row.r-common { background-image: linear-gradient(90deg, color-mix(in oklab, var(--ppdc-rarity-common) 16%, transparent) 0%, transparent 48%); }
+.ppdc-row.r-uncommon { background-image: linear-gradient(90deg, color-mix(in oklab, var(--ppdc-rarity-uncommon) 18%, transparent) 0%, transparent 48%); }
+.ppdc-row.r-rare { background-image: linear-gradient(90deg, color-mix(in oklab, var(--ppdc-rarity-rare) 20%, transparent) 0%, transparent 48%); }
+.ppdc-row.r-veryRare { background-image: linear-gradient(90deg, color-mix(in oklab, var(--ppdc-rarity-veryrare) 18%, transparent) 0%, transparent 48%); }
+.ppdc-row.r-legendary { background-image: linear-gradient(90deg, color-mix(in oklab, var(--ppdc-rarity-legendary) 18%, transparent) 0%, transparent 48%); }
+
+.ppdc-row.selected {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ppdc-accent) 44%, transparent) 0%,
+    color-mix(in oklab, var(--ppdc-gold) 12%, transparent) 100%
+  );
+  box-shadow: inset 3px 0 0 var(--ppdc-gold);
+}
+
+.ppdc-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 3px;
+  object-fit: cover;
+  background: #111216;
+  border: 1.5px solid var(--ppdc-gold-muted);
+  flex: 0 0 30px;
+}
+
+.ppdc-thumb.lg {
+  width: 46px;
+  height: 46px;
+  border-radius: 4px;
+  border-width: 2px;
+  flex: 0 0 46px;
+}
+
+.ppdc-thumb.sm {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.ppdc-thumb.r-common { border-color: var(--ppdc-rarity-common); }
+.ppdc-thumb.r-uncommon { border-color: var(--ppdc-rarity-uncommon); }
+.ppdc-thumb.r-rare { border-color: var(--ppdc-rarity-rare); }
+.ppdc-thumb.r-veryRare { border-color: var(--ppdc-rarity-veryrare); }
+.ppdc-thumb.r-legendary { border-color: var(--ppdc-rarity-legendary); }
+
+.ppdc-rarity-text { font-weight: 700; }
+.ppdc-rarity-text.r-common { color: var(--ppdc-rarity-common); }
+.ppdc-rarity-text.r-uncommon { color: var(--ppdc-rarity-uncommon); }
+.ppdc-rarity-text.r-rare { color: color-mix(in oklab, var(--ppdc-rarity-rare) 80%, white); }
+.ppdc-rarity-text.r-veryRare { color: var(--ppdc-rarity-veryrare); }
+.ppdc-rarity-text.r-legendary { color: var(--ppdc-rarity-legendary); }
+
+.theme-light .ppdc-rarity-text.r-rare { color: var(--ppdc-rarity-rare); }
+.theme-light .ppdc-rarity-text.r-legendary { color: #9c6700; }
+
+.ppdc-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ppdc-row-title {
+  font-family: var(--ppdc-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ppdc-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ppdc-row-sub {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ppdc-text-dim);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.ppdc-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* Detail Card */
+.ppdc-detail-card {
+  background: var(--ppdc-surface-card);
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.ppdc-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ppdc-gold-border);
+}
+
+.ppdc-detail-title {
+  font-family: var(--ppdc-font-title);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ppdc-text);
+  letter-spacing: 0.3px;
+  margin: 0;
+}
+
+.ppdc-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.ppdc-content-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  background: color-mix(in oklab, var(--ppdc-text) 8%, transparent);
+  border: 1px solid var(--ppdc-border);
+  border-radius: 3px;
+  color: var(--ppdc-text);
+  font-family: var(--ppdc-font-body);
+  font-size: 11.5px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ppdc-content-link:hover {
+  border-color: var(--ppdc-gold);
+  background: color-mix(in oklab, var(--ppdc-gold) 16%, transparent);
+}
+
+.ppdc-content-link i {
+  color: var(--ppdc-gold);
+  font-size: 10.5px;
+}
+
+.ppdc-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--ppdc-font-title);
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  color: var(--ppdc-gold);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--ppdc-gold-border);
+  padding-bottom: 3px;
+}
+
+.ppdc-section-heading .ppdc-heading-meta {
+  font-family: var(--ppdc-font-ui);
+  font-size: 11.5px;
+  text-transform: none;
+  color: var(--ppdc-text-muted);
+}
+
+/* Slot List */
+.ppdc-slot-list {
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  background: var(--ppdc-surface-base);
+  overflow: hidden;
+}
+
+.ppdc-slot-row {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--ppdc-divider);
+  display: grid;
+  grid-template-columns: 20px 1fr minmax(175px, 240px);
+  align-items: center;
+  gap: 8px;
+}
+
+.ppdc-slot-row:last-child {
+  border-bottom: none;
+}
+
+.ppdc-slot-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.ppdc-slot-icon.ok {
+  background: var(--ppdc-ok-bg);
+  border: 1px solid var(--ppdc-ok-border);
+  color: var(--ppdc-ok-text);
+}
+
+.ppdc-slot-icon.miss {
+  background: color-mix(in oklab, #9a2a30 25%, transparent);
+  border: 1px solid #9a2a30;
+  color: #f8a4a8;
+}
+
+.ppdc-slot-req {
+  font-family: var(--ppdc-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ppdc-text);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ppdc-slot-sub {
+  font-size: 11px;
+  color: var(--ppdc-text-dim);
+  margin-top: 1px;
+}
+
+.ppdc-slot-missing-lbl {
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--ppdc-text-dim);
+  text-align: right;
+}
+
+/* Notice / Warning Box */
+.ppdc-notice {
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-family: var(--ppdc-font-body);
+  font-size: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.ppdc-notice.warn {
+  background: var(--ppdc-warn-bg);
+  border: 1px solid var(--ppdc-warn-border);
+  border-left: 3px solid var(--ppdc-rarity-legendary);
+  color: var(--ppdc-warn-text);
+}
+
+.ppdc-notice.warn i {
+  color: var(--ppdc-rarity-legendary);
+  margin-top: 2px;
+}
+
+.ppdc-notice.info {
+  background: var(--ppdc-party-bg);
+  border: 1px solid var(--ppdc-party-border);
+  color: var(--ppdc-party-text);
+}
+
+.ppdc-detail-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--ppdc-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ppdc-craft-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.ppdc-craft-row .ppdc-craft-main {
+  flex: 1;
+  height: 34px;
+  font-size: 13px;
+}
+
+.ppdc-footnote {
+  font-family: var(--ppdc-font-body);
+  font-size: 11px;
+  color: var(--ppdc-text-dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Empty States */
+.ppdc-empty {
+  padding: 26px 16px;
+  text-align: center;
+  color: var(--ppdc-text-dim);
+  font-family: var(--ppdc-font-body);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ppdc-empty i {
+  font-size: 24px;
+  opacity: 0.45;
+  color: var(--ppdc-gold);
+}
+
+/* ==========================================================================
+   Research & Components Sub-Tabs
+   ========================================================================== */
+
+.ppdc-banner-card {
+  background: var(--ppdc-surface-card);
+  border: 1px solid var(--ppdc-gold-border);
+  border-radius: 4px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ppdc-banner-title {
+  font-family: var(--ppdc-font-title);
+  font-size: 20px;
+  line-height: 1.05;
+  color: var(--ppdc-text);
+}
+
+.ppdc-banner-desc {
+  font-family: var(--ppdc-font-body);
+  font-size: 11.5px;
+  color: var(--ppdc-text-muted);
+  margin-top: 2px;
+}
+
+.ppdc-pips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.ppdc-pip {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid var(--ppdc-gold);
+  background: var(--ppdc-accent);
+  display: inline-block;
+}
+
+.ppdc-pip.used {
+  background: var(--ppdc-surface-field);
+  border-color: var(--ppdc-border-strong);
+}
+
+.ppdc-hint-line {
+  font-size: 11px;
+  color: var(--ppdc-gold);
+  margin-top: 2px;
+}
+
+.ppdc-hint-line.done {
+  color: var(--ppdc-text-dim);
+}
+
+/* Bulk Selection Bar in Components Sub-Tab */
+.ppdc-bulk-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--ppdc-surface-card);
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+
+/* ==========================================================================
+   Modals: Instant Discovery, Harvest, GM Research, Send Components, Vessel
+   ========================================================================== */
+
+.ppdc-disc-hero {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--ppdc-accent) 44%, var(--ppdc-surface-base)) 0%,
+    var(--ppdc-surface-base) 100%
+  );
+  border-bottom: 1px solid var(--ppdc-gold-border);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ppdc-disc-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--ppdc-surface-field);
+  border: 1.5px solid var(--ppdc-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--ppdc-gold);
+  flex: 0 0 44px;
+}
+
+.ppdc-disc-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--ppdc-gold);
+}
+
+.ppdc-disc-title {
+  font-family: var(--ppdc-font-title);
+  font-size: 26px;
+  line-height: 1.05;
+  color: var(--ppdc-text);
+}
+
+.ppdc-disc-card {
+  background: var(--ppdc-surface-card);
+  border: 1px solid var(--ppdc-border);
+  border-left: 3px solid var(--ppdc-gold);
+  border-radius: 4px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ppdc-disc-card.r-common { border-left-color: var(--ppdc-rarity-common); }
+.ppdc-disc-card.r-uncommon { border-left-color: var(--ppdc-rarity-uncommon); }
+.ppdc-disc-card.r-rare { border-left-color: var(--ppdc-rarity-rare); }
+.ppdc-disc-card.r-veryRare { border-left-color: var(--ppdc-rarity-veryrare); }
+.ppdc-disc-card.r-legendary { border-left-color: var(--ppdc-rarity-legendary); }
+
+.ppdc-disc-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ppdc-divider);
+}
+
+/* Harvest Grid */
+.ppdc-harvest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 310px;
+  padding-right: 2px;
+}
+
+.ppdc-harvest-card {
+  background: var(--ppdc-surface-card);
+  border: 1px solid var(--ppdc-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ppdc-harvest-card:hover {
+  border-color: var(--ppdc-gold-muted);
+  background: var(--ppdc-surface-hover);
+}
+
+.ppdc-harvest-card.selected {
+  border-color: var(--ppdc-gold);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ppdc-accent) 40%, var(--ppdc-surface-card)) 0%,
+    var(--ppdc-surface-card) 100%
+  );
+}
+
+/* Recipient Picker (Send Dialog) */
+.ppdc-recipient-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.ppdc-recipient-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--ppdc-border);
+  background: var(--ppdc-surface-card);
+  cursor: pointer;
+}
+
+.ppdc-recipient-card:hover {
+  background: var(--ppdc-surface-hover);
+}
+
+.ppdc-recipient-card:has(input:checked) {
+  border-color: var(--ppdc-gold);
+  background: color-mix(in oklab, var(--ppdc-accent) 28%, var(--ppdc-surface-card));
+}
+
+.ppdc-recipient-card img {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--ppdc-border);
+  flex: 0 0 30px;
+}
+
+/* Component Properties Box injected on Item Sheets */
+.ppdc-item-section {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--ppdc-gold-border);
+  background: color-mix(in oklab, var(--ppdc-surface-card) 85%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ppdc-item-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--ppdc-font-title);
+  font-size: 16px;
+  color: var(--ppdc-gold);
+  border-bottom: 1px solid var(--ppdc-divider);
+  padding-bottom: 3px;
+}
+
+.ppdc-item-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.ppdc-item-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+}
+
+.ppdc-item-field label {
+  font-weight: 700;
+  color: var(--ppdc-text-muted);
+}
+
+/* ==========================================================================
+   On-Canvas Token Harvest Pick Mode Banner & Cursor
+   ========================================================================== */
+
+.ppdc-harvest-pick-cursor {
+  cursor: crosshair !important;
+}
+
+.ppdc-harvest-banner {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 5px;
+  background: var(--ppdc-surface-base);
+  border: 1px solid var(--ppdc-gold);
+  border-left: 4px solid var(--ppdc-accent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72);
+  color: var(--ppdc-text);
+  font-family: var(--ppdc-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.ppdc-harvest-banner > i {
+  color: var(--ppdc-gold);
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   Native dnd5e2-Styled Chat Cards
+   ========================================================================== */
+
+.ppdc-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 2px;
+}
+
+.ppdc-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ppdc-gold-border);
+}
+
+.ppdc-chat-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ppdc-gold);
+}
+
+.ppdc-chat-title {
+  font-family: var(--ppdc-font-title);
+  font-size: 20px;
+  line-height: 1.05;
+  color: var(--ppdc-text);
+}
+
+.ppdc-chat-text {
+  font-family: var(--ppdc-font-body);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ppdc-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--ppdc-surface-base) 70%, transparent);
+  border: 1px solid var(--ppdc-border);
+}
+
+.ppdc-chat-list-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.ppdc-chat-list-row img {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  border: 1px solid var(--ppdc-border-strong);
+  object-fit: cover;
+  flex: 0 0 24px;
+}

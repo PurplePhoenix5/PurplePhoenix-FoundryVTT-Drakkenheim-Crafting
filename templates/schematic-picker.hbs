@@ -1,0 +1,91 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-app-body">
+  <div class="ppdc-toolbar" style="flex-direction:column;align-items:stretch;gap:7px;">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="ppdc-search-wrap" style="max-width:none;flex:1;">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="ppdc-search-input" data-action="searchInput" value="{{search}}" placeholder="{{localize 'PPDC.UI.SearchSchematics'}}" autofocus />
+      </div>
+      <label class="ppdc-pill interactive" style="gap:6px;">
+        <input type="checkbox" data-action="toggleHideKnown" {{#if hideKnown}}checked{{/if}} />
+        <span>{{localize "PPDC.UI.HideKnown"}}</span>
+      </label>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+      <button type="button" class="ppdc-pill interactive {{#if (eq rarity 'all')}}active{{/if}}" data-action="filterRarity" data-rarity="all">All ({{totalCount}})</button>
+      {{#each rarityOptions}}
+      <button type="button" class="ppdc-pill interactive ppdc-rarity-text r-{{this.id}} {{#if this.active}}active{{/if}}" data-action="filterRarity" data-rarity="{{this.id}}">{{this.label}}</button>
+      {{/each}}
+      <span style="width:1px;height:16px;background:var(--ppdc-border);margin:0 3px;"></span>
+      <button type="button" class="ppdc-pill interactive {{#if (eq sourceFilter 'all')}}active{{/if}}" data-action="filterSource" data-source="all">MoD + SRD</button>
+      <button type="button" class="ppdc-pill interactive {{#if (eq sourceFilter 'mod')}}active{{/if}}" data-action="filterSource" data-source="mod">MoD</button>
+      <button type="button" class="ppdc-pill interactive {{#if (eq sourceFilter 'srd')}}active{{/if}}" data-action="filterSource" data-source="srd">SRD</button>
+      <span style="margin-left:auto;font-size:11px;color:var(--ppdc-text-dim);">{{recipes.length}} match(es)</span>
+    </div>
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-book-open"></i>
+      <span>Available Recipes</span>
+      <span class="ppdc-hdr-meta">Schematic Price • Action</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#if recipes.length}}
+      {{#each recipes}}
+      <div class="ppdc-row r-{{this.rarity}}" {{#if this.isKnown}}style="opacity:0.62;"{{/if}}>
+        <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">
+            <span>{{this.name}}</span>
+            <span class="ppdc-pill"><span class="ppdc-rarity-text r-{{this.rarity}}">{{this.rarityLabel}}</span></span>
+            <a class="ppdc-content-link" data-action="openItem" data-uuid="{{this.uuid}}"><i class="fa-solid fa-suitcase"></i> {{localize "PPDC.UI.ViewItem"}}</a>
+          </div>
+          <div class="ppdc-row-sub">
+            {{#if this.isKnown}}
+              <span>Already known ({{this.knownSource}})</span>
+            {{else}}
+              <span>{{this.slotSummary}}</span>
+            {{/if}}
+          </div>
+        </div>
+        <div style="text-align:right;min-width:68px;margin-right:4px;">
+          <div style="font-weight:700;font-size:12px;color:var(--ppdc-gold);">{{this.priceText}}</div>
+          <div style="font-size:10px;color:var(--ppdc-text-dim);">{{localize "PPDC.UI.SchematicPrice"}}</div>
+        </div>
+        {{#if this.isKnown}}
+        <span class="ppdc-pill ok" style="min-width:82px;justify-content:center;height:26px;"><i class="fa-solid fa-check"></i> {{localize "PPDC.UI.KnownBadge"}}</span>
+        {{else}}
+        <button type="button" class="ppdc-btn primary" style="min-width:82px;" data-action="learnRecipe" data-recipe-id="{{this.id}}">
+          <i class="fa-solid fa-plus"></i> {{localize "PPDC.UI.LearnButton"}}
+        </button>
+        {{/if}}
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span>No recipes match your current search.</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</div>
+
+<div class="ppdc-app-footer">
+  <div style="display:flex;gap:14px;align-items:center;font-size:12px;font-family:var(--ppdc-font-body);">
+    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+      <input type="checkbox" data-action="togglePostChat" {{#if postChat}}checked{{/if}} />
+      <span>{{localize "PPDC.UI.PostToChat"}}</span>
+    </label>
+    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+      <input type="checkbox" data-action="toggleDeductGold" {{#if deductGold}}checked{{/if}} />
+      <span>{{localize "PPDC.UI.DeductSchematicPrice"}}</span>
+    </label>
+  </div>
+  <button type="button" class="ppdc-btn" data-action="closeDialog">
+    <i class="fa-solid fa-xmark"></i> {{localize "PPDC.UI.Close"}}
+  </button>
+</div>
+</div>

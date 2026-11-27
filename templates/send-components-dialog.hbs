@@ -1,0 +1,63 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-app-body">
+  <div class="ppdc-section-heading">
+    <span>{{localize "PPDC.Dialogs.SendRecipient"}}</span>
+  </div>
+
+  <div class="ppdc-recipient-list">
+    {{#each recipients}}
+    <label class="ppdc-recipient-card">
+      <input type="radio" name="targetActorId" value="{{this.id}}" {{#if this.selected}}checked{{/if}} />
+      <img src="{{this.img}}" alt="" />
+      <div class="ppdc-row-main">
+        <div class="ppdc-row-title" style="font-size:12.5px;">
+          {{this.name}}
+          {{#if this.isPartyGroup}}<span class="ppdc-pill party">Party</span>{{/if}}
+        </div>
+        <div class="ppdc-row-sub">{{this.subtitle}}</div>
+      </div>
+    </label>
+    {{/each}}
+  </div>
+
+  <div class="ppdc-section-heading">
+    <span>{{localize "PPDC.Dialogs.SendItems"}} ({{items.length}})</span>
+    <span style="display:flex;gap:4px;">
+      <button type="button" class="ppdc-btn sm" data-action="setAllOne">{{localize "PPDC.Dialogs.SetAllOne"}}</button>
+      <button type="button" class="ppdc-btn sm" data-action="setAllMax">{{localize "PPDC.Dialogs.SetAllMax"}}</button>
+    </span>
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-body" style="max-height:260px;">
+      {{#each items}}
+      <div class="ppdc-row r-{{this.rarity}}">
+        <img class="ppdc-thumb sm r-{{this.rarity}}" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title" style="font-size:12.5px;">{{this.name}}</div>
+          <div class="ppdc-row-sub">
+            <span class="ppdc-rarity-text r-{{this.rarity}}">{{this.rarityLabel}}</span>
+            <span>• Available: {{this.maxQty}}</span>
+          </div>
+        </div>
+        <div class="ppdc-row-actions">
+          {{#if (gt this.maxQty 1)}}
+          <input type="number" class="ppdc-search-input" style="width:62px;padding:0 6px;text-align:center;" data-qty-item="{{this.itemId}}" min="1" max="{{this.maxQty}}" value="{{this.sendQty}}" />
+          {{else}}
+          <span class="ppdc-pill">×1</span>
+          <input type="hidden" data-qty-item="{{this.itemId}}" value="1" />
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+</div>
+
+<div class="ppdc-app-footer">
+  <button type="button" class="ppdc-btn" data-action="closeDialog">{{localize "PPDC.UI.Cancel"}}</button>
+  <button type="button" class="ppdc-btn primary" data-action="confirmSend">
+    <i class="fa-solid fa-paper-plane"></i> {{sendButtonLabel}}
+  </button>
+</div>
+</div>

@@ -1,0 +1,72 @@
+{
+  "id": "pp-drakkenheim-crafting",
+  "title": "PurplePhoenix Drakkenheim Crafting",
+  "description": "Clean, native Foundry VTT v14 (D&D 5e v6.x + Tidy 5e Sheets) crafting & harvesting companion for Monsters of Drakkenheim (Appendix D & E): known recipes & tool proficiencies, instant schematic learning, GM-mediated Long Rest research, bundled Instant Discovery, shared Party Group Actor pool, bulk component sending, Monster-Token harvest helper, Animus Vessel crafting, and a complete Monster Components compendium.",
+  "authors": [
+    {
+      "name": "PurplePhoenix",
+      "url": "https://github.com/PurplePhoenix5"
+    }
+  ],
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.370",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "drakkenheim-monsters",
+        "type": "module",
+        "compatibility": {}
+      }
+    ],
+    "recommends": [
+      {
+        "id": "tidy5e-sheet",
+        "type": "module",
+        "compatibility": {}
+      }
+    ]
+  },
+  "packs": [
+    {
+      "name": "monster-components",
+      "label": "Drakkenheim Monster Components",
+      "path": "packs/monster-components",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "socket": true,
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/drakkenheim-crafting.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting",
+  "manifest": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/releases/latest/download/module.json",
+  "download": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/releases/latest/download/pp-drakkenheim-crafting.zip"
+}

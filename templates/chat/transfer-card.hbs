@@ -1,0 +1,21 @@
+<div class="ppdc-chat-card dnd5e2">
+  <div class="ppdc-chat-head">
+    <img class="ppdc-thumb" src="icons/containers/bags/pack-leather-stitched-tan.webp" alt="" />
+    <div style="flex:1;min-width:0;">
+      <div class="ppdc-chat-kicker">{{kicker}}</div>
+      <div class="ppdc-chat-title">{{title}}</div>
+    </div>
+  </div>
+
+  <div class="ppdc-chat-text">{{body}}</div>
+
+  <div class="ppdc-chat-list">
+    {{#each items}}
+    <div class="ppdc-chat-list-row">
+      <img src="{{this.img}}" alt="" />
+      <span style="flex:1;"><strong>{{this.name}}</strong> ×{{this.quantity}}</span>
+      <span class="ppdc-rarity-text r-{{this.rarity}}" style="font-size:11px;">{{this.rarityLabel}}</span>
+    </div>
+    {{/each}}
+  </div>
+</div>

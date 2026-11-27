@@ -1,0 +1,47 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-app-body">
+  <div class="ppdc-banner-card" style="justify-content:flex-start;gap:10px;">
+    <img class="ppdc-thumb r-{{component.rarity}}" src="{{component.img}}" alt="" />
+    <div style="font-family:var(--ppdc-font-body);font-size:12.5px;">
+      {{{promptHtml}}}
+    </div>
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-list-check"></i>
+      <span>{{matchingHeader}}</span>
+      <span class="ppdc-hdr-meta">{{localize "PPDC.Dialogs.OwnedParts"}}</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#each candidates}}
+      <label class="ppdc-row clickable r-{{this.rarity}} {{#if this.selected}}selected{{/if}}" data-action="pickCandidate" data-recipe-id="{{this.id}}">
+        <input type="radio" name="gmResearchRecipe" value="{{this.id}}" {{#if this.selected}}checked{{/if}} />
+        <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">
+            <span>{{this.name}}</span>
+            <a class="ppdc-content-link" data-action="openItem" data-uuid="{{this.uuid}}" style="font-size:10.5px;padding:0 5px;">{{localize "PPDC.UI.ViewItem"}}</a>
+          </div>
+          <div class="ppdc-row-sub">
+            <span class="ppdc-rarity-text r-{{this.rarity}}">{{this.rarityLabel}}</span>
+            <span>• {{this.itemType}}</span>
+            <span>• {{this.packLabel}}</span>
+          </div>
+        </div>
+        <span class="ppdc-pill {{#if this.matchedCount}}warn{{/if}}">{{this.matchedCount}} / {{this.totalSlots}}</span>
+      </label>
+      {{/each}}
+    </div>
+  </div>
+</div>
+
+<div class="ppdc-app-footer">
+  <button type="button" class="ppdc-btn gold-btn" style="flex:1;" data-action="pickRandom">
+    <i class="fa-solid fa-dice"></i> {{localize "PPDC.Dialogs.PickRandom"}}
+  </button>
+  <button type="button" class="ppdc-btn primary" style="flex:1.4;" data-action="grantSelected">
+    <i class="fa-solid fa-check"></i> {{localize "PPDC.Dialogs.GrantSelected"}}
+  </button>
+</div>
+</div>

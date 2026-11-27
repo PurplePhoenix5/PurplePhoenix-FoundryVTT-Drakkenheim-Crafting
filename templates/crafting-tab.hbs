@@ -1,0 +1,440 @@
+<div class="ppdc-root ppdc-workspace" data-actor-id="{{actor.id}}">
+  {{!-- Top Sub-Navigation & Utility Actions --}}
+  <div class="ppdc-action-bar">
+    <div class="ppdc-sub-tabs" role="tablist">
+      <button type="button" class="ppdc-sub-tab {{#if isRecipesTab}}active{{/if}}" data-ppdc-action="switchSubTab" data-subtab="recipes">
+        <i class="fa-solid fa-scroll"></i>
+        <span>{{localize "PPDC.SubTabs.Recipes"}}</span>
+        <span class="ppdc-cnt">({{knownCount}})</span>
+      </button>
+      <button type="button" class="ppdc-sub-tab {{#if isComponentsTab}}active{{/if}}" data-ppdc-action="switchSubTab" data-subtab="components">
+        <i class="fa-solid fa-vial"></i>
+        <span>{{localize "PPDC.SubTabs.Components"}}</span>
+        <span class="ppdc-cnt">({{totalComponentStacks}})</span>
+      </button>
+      <button type="button" class="ppdc-sub-tab {{#if isResearchTab}}active{{/if}}" data-ppdc-action="switchSubTab" data-subtab="research">
+        <i class="fa-solid fa-microscope"></i>
+        <span>{{localize "PPDC.SubTabs.Research"}}</span>
+        <span class="ppdc-cnt">({{researchSlots.remaining}}/{{researchSlots.max}})</span>
+      </button>
+    </div>
+
+    {{#if hasPartyGroup}}
+    <button type="button" class="ppdc-party-toggle {{#if usePartyPool}}active{{/if}}" data-ppdc-action="togglePartyPool" title="Party Group Actor: {{partyGroupName}}">
+      <i class="fa-solid fa-users"></i>
+      <span>{{#if usePartyPool}}{{localize "PPDC.UI.PartyPoolOn"}}{{else}}{{localize "PPDC.UI.PartyPoolOff"}}{{/if}}</span>
+      <span class="ppdc-switch"></span>
+    </button>
+    {{/if}}
+
+    <div class="ppdc-action-right">
+      {{#if isOwner}}
+      <button type="button" class="ppdc-btn primary" data-ppdc-action="openSchematicPicker">
+        <i class="fa-solid fa-plus"></i> {{localize "PPDC.UI.LearnSchematic"}}
+      </button>
+      {{/if}}
+      {{#if canHarvest}}
+      <button type="button" class="ppdc-btn" data-ppdc-action="openHarvestHelper">
+        <i class="fa-solid fa-skull"></i> {{localize "PPDC.UI.HarvestToken"}}
+      </button>
+      {{/if}}
+      {{#unless isPopOut}}
+      <button type="button" class="ppdc-btn" data-ppdc-action="openPopOut" title="Open in standalone window">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> {{localize "PPDC.UI.PopOut"}}
+      </button>
+      {{/unless}}
+    </div>
+  </div>
+
+  {{!-- ==================================================================
+       SUB-TAB 1: RECIPES (Master-Detail)
+       ================================================================== --}}
+  {{#if isRecipesTab}}
+  <div class="ppdc-toolbar">
+    <div class="ppdc-search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="ppdc-search-input" data-ppdc-filter="search" value="{{filters.search}}" placeholder="{{localize 'PPDC.UI.SearchRecipes'}}" />
+    </div>
+
+    <div class="ppdc-rarity-filters">
+      <button type="button" class="ppdc-pill interactive {{#if (eq filters.rarity 'all')}}active{{/if}}" data-ppdc-action="filterRarity" data-rarity="all">{{localize "PPDC.UI.All"}}</button>
+      {{#each rarityOptions}}
+      <button type="button" class="ppdc-pill interactive ppdc-rarity-text r-{{this.id}} {{#if this.active}}active{{/if}}" data-ppdc-action="filterRarity" data-rarity="{{this.id}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+
+    <button type="button" class="ppdc-pill interactive craftable-toggle {{#if filters.craftableOnly}}active{{/if}}" data-ppdc-action="toggleCraftableOnly">
+      <i class="fa-solid fa-check"></i> {{localize "PPDC.UI.CraftableOnly"}} ({{craftableCount}})
+    </button>
+
+    <select class="ppdc-select" data-ppdc-filter="sort">
+      <option value="craftable" {{#if (eq filters.sort 'craftable')}}selected{{/if}}>{{localize "PPDC.UI.SortCraftable"}}</option>
+      <option value="rarity" {{#if (eq filters.sort 'rarity')}}selected{{/if}}>{{localize "PPDC.UI.SortRarity"}}</option>
+      <option value="name" {{#if (eq filters.sort 'name')}}selected{{/if}}>{{localize "PPDC.UI.SortName"}}</option>
+      <option value="source" {{#if (eq filters.sort 'source')}}selected{{/if}}>{{localize "PPDC.UI.SortSource"}}</option>
+    </select>
+  </div>
+
+  {{#if hasRecipes}}
+  <div class="ppdc-split">
+    {{!-- Left Recipe Groups --}}
+    <div class="ppdc-list-col {{#if hasBothRecipeGroups}}has-both-tables{{/if}}" style="--ppdc-ready-split: {{readySplitPct}}%;">
+      {{#if readyRecipes.length}}
+      <div class="ppdc-table ppdc-ready-table">
+        <div class="ppdc-table-header">
+          <i class="fa-solid fa-circle-check" style="color:var(--ppdc-ok-text);"></i>
+          <span>{{localize "PPDC.UI.ReadyToCraft"}}</span>
+          <span class="ppdc-hdr-meta">{{readyRecipes.length}}</span>
+        </div>
+        <div class="ppdc-table-body">
+          {{#each readyRecipes}}
+          <div class="ppdc-row clickable r-{{this.recipe.rarity}} {{#if this.selected}}selected{{/if}}" data-ppdc-action="selectRecipe" data-recipe-id="{{this.recipe.id}}">
+            <img class="ppdc-thumb r-{{this.recipe.rarity}}" src="{{this.recipe.img}}" alt="" />
+            <div class="ppdc-row-main">
+              <div class="ppdc-row-title">{{this.recipe.name}}</div>
+              <div class="ppdc-row-sub">
+                <span class="ppdc-rarity-text r-{{this.recipe.rarity}}">{{this.rarityLabel}}</span>
+                <span>• {{this.recipe.itemType}}</span>
+                <span class="ppdc-pill {{#if (eq this.knowledge.source 'instantDiscovery')}}gold{{/if}}">
+                  {{#if (eq this.knowledge.source 'tool')}}<i class="fa-solid fa-wrench"></i> {{/if}}{{this.knowledge.sourceLabel}}
+                </span>
+              </div>
+            </div>
+            <div class="ppdc-row-actions">
+              <span class="ppdc-pill ok">{{this.evaluation.matchedCount}} / {{this.evaluation.totalSlots}}</span>
+            </div>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+      {{/if}}
+
+      {{#if hasBothRecipeGroups}}
+      <div class="ppdc-v-resizer" data-ppdc-v-resizer="1" role="separator" aria-orientation="horizontal" title="Drag to resize • Double-click to reset">
+        <span class="ppdc-v-resizer-grip"></span>
+      </div>
+      {{/if}}
+
+      {{#if missingRecipes.length}}
+      <div class="ppdc-table ppdc-missing-table">
+        <div class="ppdc-table-header neutral">
+          <i class="fa-solid fa-hourglass-half"></i>
+          <span>{{localize "PPDC.UI.MissingComponents"}}</span>
+          <span class="ppdc-hdr-meta">{{missingRecipes.length}}</span>
+        </div>
+        <div class="ppdc-table-body">
+          {{#each missingRecipes}}
+          <div class="ppdc-row clickable r-{{this.recipe.rarity}} {{#if this.selected}}selected{{/if}}" data-ppdc-action="selectRecipe" data-recipe-id="{{this.recipe.id}}">
+            <img class="ppdc-thumb r-{{this.recipe.rarity}}" src="{{this.recipe.img}}" alt="" />
+            <div class="ppdc-row-main">
+              <div class="ppdc-row-title">{{this.recipe.name}}</div>
+              <div class="ppdc-row-sub">
+                <span class="ppdc-rarity-text r-{{this.recipe.rarity}}">{{this.rarityLabel}}</span>
+                <span>• {{this.recipe.itemType}}</span>
+                <span class="ppdc-pill">{{this.knowledge.sourceLabel}}</span>
+              </div>
+            </div>
+            <div class="ppdc-row-actions">
+              <span class="ppdc-pill {{#if this.evaluation.matchedCount}}warn{{/if}}">{{this.evaluation.matchedCount}} / {{this.evaluation.totalSlots}}</span>
+            </div>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+      {{/if}}
+    </div>
+
+    {{!-- Right Selected Recipe Detail --}}
+    <div class="ppdc-detail-card">
+      {{#if selectedEntry}}
+      <div class="ppdc-detail-header">
+        <img class="ppdc-thumb lg r-{{selectedEntry.recipe.rarity}}" src="{{selectedEntry.recipe.img}}" alt="" />
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="ppdc-detail-title">{{selectedEntry.recipe.name}}</h2>
+            <a class="ppdc-content-link" data-ppdc-action="openCompendiumItem" data-uuid="{{selectedEntry.recipe.uuid}}">
+              <i class="fa-solid fa-suitcase"></i> {{localize "PPDC.UI.OpenCompendiumItem"}}
+            </a>
+          </div>
+          <div class="ppdc-detail-meta">
+            <span class="ppdc-pill"><span class="ppdc-rarity-text r-{{selectedEntry.recipe.rarity}}">{{selectedEntry.rarityLabel}}</span> • {{selectedEntry.recipe.itemType}}</span>
+            <span class="ppdc-pill gold"><i class="fa-solid fa-fire-burner"></i> {{selectedEntry.workshopLabel}}</span>
+            {{#if selectedEntry.recipe.attunement}}<span class="ppdc-pill">Requires Attunement</span>{{/if}}
+            <span class="ppdc-pill">Source: {{selectedEntry.knowledge.sourceLabel}}</span>
+          </div>
+        </div>
+      </div>
+
+      {{#if selectedEntry.recipe.note}}
+      <div class="ppdc-notice info">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{selectedEntry.recipe.note}}</span>
+      </div>
+      {{/if}}
+
+      <div class="ppdc-section-heading">
+        <span>{{localize "PPDC.UI.RequiredComponents"}}</span>
+        <span class="ppdc-heading-meta {{#if selectedEntry.evaluation.craftable}}ppdc-rarity-text r-uncommon{{/if}}">
+          {{selectedEntry.matchedSummary}}
+        </span>
+      </div>
+
+      <div class="ppdc-slot-list">
+        {{#each selectedEntry.evaluation.slotResults}}
+        <div class="ppdc-slot-row">
+          <span class="ppdc-slot-icon {{#if this.matched}}ok{{else}}miss{{/if}}">
+            <i class="fa-solid {{#if this.matched}}fa-check{{else}}fa-xmark{{/if}}"></i>
+          </span>
+          <div>
+            <div class="ppdc-slot-req">
+              <span class="ppdc-pill gold">{{this.categoryLabel}}</span>
+              <span>{{this.slot.label}}</span>
+            </div>
+            {{#if this.slot.note}}
+            <div class="ppdc-slot-sub">{{this.slot.note}}</div>
+            {{else if this.slot.allowLowerRarity}}
+            <div class="ppdc-slot-sub">Named monster exception: lower rarity permitted (p. 378)</div>
+            {{/if}}
+          </div>
+          <div>
+            {{#if this.options.length}}
+            <select class="ppdc-select" style="width:100%;" data-ppdc-slot-select="{{this.index}}" {{#unless ../isOwner}}disabled{{/unless}}>
+              {{#each this.options}}
+              <option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+              {{/each}}
+            </select>
+            {{else}}
+            <div class="ppdc-slot-missing-lbl">{{localize "PPDC.UI.MissingSlot"}}</div>
+            {{/if}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+
+      <div class="ppdc-detail-footer">
+        {{#if selectedEntry.evaluation.distinctMonsterWarning}}
+        <div class="ppdc-notice warn">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>{{localize "PPDC.UI.DistinctMonsterWarning"}}</span>
+        </div>
+        {{/if}}
+
+        {{#if selectedEntry.workshopWarning.isWarning}}
+        <div class="ppdc-notice warn">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>{{selectedEntry.workshopWarningText}}</span>
+        </div>
+        {{/if}}
+
+        {{#if isOwner}}
+        <div class="ppdc-craft-row">
+          <button type="button" class="ppdc-btn primary ppdc-craft-main" data-ppdc-action="craftSelectedRecipe" {{#unless selectedEntry.evaluation.craftable}}disabled{{/unless}}>
+            <i class="fa-solid fa-hammer"></i> {{selectedEntry.craftButtonLabel}}
+          </button>
+          {{#if selectedEntry.knowledge.removable}}
+          <button type="button" class="ppdc-btn icon-only" data-ppdc-action="forgetSelectedRecipe" title="{{localize 'PPDC.UI.RemoveRecipe'}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        <div class="ppdc-footnote">
+          <span>{{localize "PPDC.UI.OfficialSourceNote"}}</span>
+          <span>{{localize "PPDC.UI.CraftingTimeNote"}}</span>
+        </div>
+      </div>
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-scroll"></i>
+        <span>{{localize "PPDC.UI.SelectRecipePrompt"}}</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+  {{else}}
+  <div class="ppdc-table" style="flex:1;justify-content:center;">
+    <div class="ppdc-empty">
+      <i class="fa-solid fa-book-open"></i>
+      <span>{{localize "PPDC.UI.NoKnownRecipes"}}</span>
+      {{#if isOwner}}
+      <button type="button" class="ppdc-btn primary" data-ppdc-action="openSchematicPicker">
+        <i class="fa-solid fa-plus"></i> {{localize "PPDC.UI.LearnSchematic"}}
+      </button>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+  {{/if}}
+
+  {{!-- ==================================================================
+       SUB-TAB 2: COMPONENTS (Inventory + Bulk Send + Animus Vessels)
+       ================================================================== --}}
+  {{#if isComponentsTab}}
+  <div class="ppdc-bulk-bar">
+    <div class="ppdc-search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="ppdc-search-input" data-ppdc-filter="compSearch" value="{{filters.compSearch}}" placeholder="Filter components..." />
+    </div>
+
+    {{#if isOwner}}
+    <button type="button" class="ppdc-btn sm" data-ppdc-action="selectAllComponents">{{localize "PPDC.UI.SelectAll"}}</button>
+    <button type="button" class="ppdc-btn sm" data-ppdc-action="clearComponentSelection">{{localize "PPDC.UI.ClearSelection"}}</button>
+    <button type="button" class="ppdc-btn primary sm" data-ppdc-action="bulkSendComponents" {{#unless selectedComponentCount}}disabled{{/unless}}>
+      <i class="fa-solid fa-paper-plane"></i> {{bulkSendLabel}}
+    </button>
+    {{/if}}
+
+    <div class="ppdc-action-right">
+      {{#if isOwner}}
+      <button type="button" class="ppdc-btn gold-btn sm" data-ppdc-action="openVesselDialog">
+        <i class="fa-solid fa-gem"></i> {{localize "PPDC.UI.CraftVessel"}}
+      </button>
+      {{/if}}
+      <button type="button" class="ppdc-btn sm" data-ppdc-action="openComponentsPack">
+        <i class="fa-solid fa-box-open"></i> {{localize "PPDC.UI.AddManualComponent"}}
+      </button>
+    </div>
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-vial"></i>
+      <span>Monster Components ({{filteredComponents.length}})</span>
+      <span class="ppdc-hdr-meta">Qty • Est. Value • Actions</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#if filteredComponents.length}}
+      {{#each filteredComponents}}
+      <div class="ppdc-row r-{{this.rarity}}">
+        {{#if (and ../isOwner (not this.isPartyPool))}}
+        <input type="checkbox" data-ppdc-comp-check="{{this.itemId}}" {{#if this.checked}}checked{{/if}} />
+        {{else}}
+        <span style="width:15px;display:inline-block;"></span>
+        {{/if}}
+        <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">
+            <a data-ppdc-action="openActorItem" data-actor-id="{{this.actorId}}" data-item-id="{{this.itemId}}" style="color:inherit;text-decoration:none;cursor:pointer;">{{this.name}}</a>
+            <span class="ppdc-pill">×{{this.quantity}}</span>
+            {{#if this.isPartyPool}}<span class="ppdc-pill party">{{localize "PPDC.UI.PartyBadge"}}</span>{{/if}}
+          </div>
+          <div class="ppdc-row-sub">
+            <span class="ppdc-pill gold">{{this.categoryLabel}}</span>
+            <span class="ppdc-rarity-text r-{{this.rarity}}">{{this.rarityLabel}}</span>
+            {{#if this.creatureTypeLabel}}<span>• {{this.creatureTypeLabel}}</span>{{/if}}
+            {{#if this.sourceMonster}}<span>• {{this.sourceMonster}}</span>{{/if}}
+            <span>• ~{{this.estimatedValueGp}} GP</span>
+          </div>
+        </div>
+        <div class="ppdc-row-actions">
+          <button type="button" class="ppdc-btn sm icon-only" data-ppdc-action="openActorItem" data-actor-id="{{this.actorId}}" data-item-id="{{this.itemId}}" title="Edit Component">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </button>
+          {{#if (and ../isOwner (not this.isPartyPool))}}
+          <button type="button" class="ppdc-btn sm" data-ppdc-action="sendSingleComponent" data-item-id="{{this.itemId}}" title="Send to another character or Party Pool">
+            <i class="fa-solid fa-paper-plane"></i> Send
+          </button>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-vial"></i>
+        <span>{{localize "PPDC.UI.NoComponents"}}</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="ppdc-banner-card">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img class="ppdc-thumb r-rare" src="icons/commodities/gems/gem-cluster-purple.webp" alt="" />
+      <div>
+        <div style="font-weight:700;font-size:12.5px;">{{localize "PPDC.UI.VesselTitle"}}</div>
+        <div class="ppdc-banner-desc">{{deleriumSummaryText}}</div>
+      </div>
+    </div>
+    {{#if isOwner}}
+    <button type="button" class="ppdc-btn gold-btn sm" data-ppdc-action="openVesselDialog">
+      <i class="fa-solid fa-gem"></i> {{localize "PPDC.UI.CraftVessel"}}
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{!-- ==================================================================
+       SUB-TAB 3: RESEARCH (Long Rest Workflow)
+       ================================================================== --}}
+  {{#if isResearchTab}}
+  <div class="ppdc-banner-card">
+    <div>
+      <div class="ppdc-banner-title">{{localize "PPDC.UI.LongRestResearchTitle"}}</div>
+      <div class="ppdc-banner-desc">{{localize "PPDC.UI.LongRestResearchDesc"}}</div>
+      <div class="ppdc-pips">
+        {{#each researchPips}}
+        <span class="ppdc-pip {{#if this.used}}used{{/if}}"></span>
+        {{/each}}
+        <span style="font-size:11.5px;font-weight:700;color:var(--ppdc-gold);margin-left:4px;">{{researchSlotsText}}</span>
+      </div>
+    </div>
+    {{#if isOwner}}
+    <button type="button" class="ppdc-btn sm" data-ppdc-action="resetResearchSlots">
+      <i class="fa-solid fa-rotate-left"></i> {{localize "PPDC.UI.ResetSlots"}}
+    </button>
+    {{/if}}
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-vials"></i>
+      <span>Studyable Components</span>
+      <span class="ppdc-hdr-meta">Action</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#if researchComponents.length}}
+      {{#each researchComponents}}
+      <div class="ppdc-row r-{{this.rarity}}" {{#unless this.unknownCount}}style="opacity:0.65;"{{/unless}}>
+        <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">
+            <span>{{this.name}}</span>
+            <span class="ppdc-pill">×{{this.quantity}}</span>
+            {{#if this.isPartyPool}}<span class="ppdc-pill party">{{localize "PPDC.UI.PartyBadge"}}</span>{{/if}}
+          </div>
+          <div class="ppdc-row-sub">
+            <span class="ppdc-pill gold">{{this.categoryLabel}}</span>
+            <span class="ppdc-rarity-text r-{{this.rarity}}">{{this.rarityLabel}}</span>
+            {{#if this.creatureTypeLabel}}<span>• {{this.creatureTypeLabel}}</span>{{/if}}
+            {{#if this.sourceMonster}}<span>• {{this.sourceMonster}}</span>{{/if}}
+          </div>
+          {{#if this.unknownCount}}
+          <div class="ppdc-hint-line"><i class="fa-solid fa-sparkles"></i> {{this.unknownLabel}}</div>
+          {{else}}
+          <div class="ppdc-hint-line done"><i class="fa-solid fa-check"></i> {{localize "PPDC.UI.AllMatchingKnown"}}</div>
+          {{/if}}
+        </div>
+        <div class="ppdc-row-actions">
+          {{#if ../isOwner}}
+          <button type="button" class="ppdc-btn {{#if this.canResearch}}primary{{/if}}" data-ppdc-action="researchComponent" data-comp-key="{{this.key}}" {{#unless this.canResearch}}disabled{{/unless}}>
+            {{#if this.unknownCount}}
+              <i class="fa-solid fa-microscope"></i> {{localize "PPDC.UI.ResearchButton"}}
+            {{else}}
+              {{localize "PPDC.UI.ResearchComplete"}}
+            {{/if}}
+          </button>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-microscope"></i>
+        <span>{{localize "PPDC.UI.NoComponents"}}</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+</div>
