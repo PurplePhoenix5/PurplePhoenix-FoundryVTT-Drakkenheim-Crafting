@@ -67,6 +67,10 @@
     }
   ],
   "url": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting",
+  "readme": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/blob/main/README.md",
+  "changelog": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/blob/main/CHANGELOG.md",
+  "bugs": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/issues",
+  "license": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/blob/main/LICENSE",
   "manifest": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/releases/latest/download/module.json",
   "download": "https://github.com/PurplePhoenix5/PurplePhoenix-FoundryVTT-Drakkenheim-Crafting/releases/latest/download/pp-drakkenheim-crafting.zip"
 }
