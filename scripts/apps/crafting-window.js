@@ -1,6 +1,7 @@
 // scripts/apps/crafting-window.js
 // Standalone ApplicationV2 Pop-Out / Fallback Crafting Window (for non-Tidy5e sheets,
-// left toolbar quick access, or wider side-by-side crafting).
+// Party Group Actor management, left toolbar quick access, or wider side-by-side crafting)
+// with coalesced 40ms debounced UI refreshes so multi-item batch writes only render once.
 
 import { MODULE_ID } from '../constants.js';
 import { getPartyGroupActor } from '../engine/inventory.js';
@@ -65,6 +66,7 @@ export function openCraftingWindow(actor, { subTab = null, recipeId = null } = {
   const state = getActorUIState(actor.id);
   if (subTab) state.subTab = subTab;
   if (recipeId) state.selectedRecipeId = recipeId;
+  if (actor.type === 'group' && !subTab) state.subTab = 'components';
 
   let win = OPEN_WINDOWS.get(actor.id);
   if (!win) {
@@ -90,33 +92,56 @@ export function openActorCrafting(actor, { subTab = null, recipeId = null } = {}
     const tabBtn = sheet.element.querySelector(`[data-tab-id="${MODULE_ID}-crafting-tab"]`);
     tabBtn?.click();
     sheet.bringToFront?.();
+    if (subTab || recipeId) sheet.render({ force: false });
     return sheet;
   }
 
   return openCraftingWindow(actor, { subTab, recipeId });
 }
 
-/**
- * Re-render any open Crafting windows (and Tidy5e character sheets if Party Group Actor updated).
- */
-export function refreshOpenCraftingUIs(changedActorId = null) {
+// Coalesced 40ms debounced refresh queue
+let pendingRefreshTimer = null;
+let pendingRefreshAll = false;
+const pendingActorIds = new Set();
+
+function flushRefreshQueue() {
+  pendingRefreshTimer = null;
+  const refreshAll = pendingRefreshAll;
+  const ids = new Set(pendingActorIds);
+  pendingRefreshAll = false;
+  pendingActorIds.clear();
+
   const partyId = getPartyGroupActor()?.id ?? null;
+  const partyTouched = refreshAll || (partyId && ids.has(partyId));
 
   for (const [actorId, win] of OPEN_WINDOWS.entries()) {
-    if (!changedActorId || changedActorId === actorId || changedActorId === partyId) {
+    if (refreshAll || partyTouched || ids.has(actorId)) {
       if (win.rendered) win.render({ force: true });
     }
   }
 
-  // Also refresh open Tidy5e Character Sheets that currently show our Crafting tab
-  if (changedActorId && changedActorId === partyId) {
-    for (const app of foundry.applications.instances.values()) {
-      const doc = app?.document ?? app?.actor;
-      if (doc?.documentName === 'Actor' && doc.type === 'character' && app.rendered) {
-        if (app.element?.querySelector('.ppdc-workspace')) {
+  // Refresh open Tidy5e Character Sheets ONLY when their Crafting tab is actively mounted
+  for (const app of foundry.applications.instances.values()) {
+    const doc = app?.document ?? app?.actor;
+    if (doc?.documentName === 'Actor' && doc.type === 'character' && app.rendered) {
+      if (partyTouched || ids.has(doc.id)) {
+        const ws = app.element?.querySelector('.ppdc-workspace');
+        // Check offsetParent so hidden background tabs never force pointless character sheet re-renders!
+        if (ws && ws.offsetParent !== null) {
           app.render({ force: false });
         }
       }
     }
   }
+}
+
+/**
+ * Coalesce UI refreshes across rapid multi-item changes (40ms micro-batch).
+ */
+export function refreshOpenCraftingUIs(changedActorId = null) {
+  if (!changedActorId) pendingRefreshAll = true;
+  else pendingActorIds.add(changedActorId);
+
+  if (pendingRefreshTimer) clearTimeout(pendingRefreshTimer);
+  pendingRefreshTimer = setTimeout(flushRefreshQueue, 40);
 }

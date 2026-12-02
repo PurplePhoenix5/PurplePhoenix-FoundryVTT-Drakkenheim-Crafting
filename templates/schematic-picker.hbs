@@ -21,7 +21,7 @@
       <button type="button" class="ppdc-pill interactive {{#if (eq sourceFilter 'all')}}active{{/if}}" data-action="filterSource" data-source="all">MoD + SRD</button>
       <button type="button" class="ppdc-pill interactive {{#if (eq sourceFilter 'mod')}}active{{/if}}" data-action="filterSource" data-source="mod">MoD</button>
       <button type="button" class="ppdc-pill interactive {{#if (eq sourceFilter 'srd')}}active{{/if}}" data-action="filterSource" data-source="srd">SRD</button>
-      <span style="margin-left:auto;font-size:11px;color:var(--ppdc-text-dim);">{{recipes.length}} match(es)</span>
+      <span data-schematic-match-count="1" style="margin-left:auto;font-size:11px;color:var(--ppdc-text-dim);">{{visibleCount}} match(es)</span>
     </div>
   </div>
 
@@ -32,9 +32,8 @@
       <span class="ppdc-hdr-meta">Schematic Price • Action</span>
     </div>
     <div class="ppdc-table-body">
-      {{#if recipes.length}}
       {{#each recipes}}
-      <div class="ppdc-row r-{{this.rarity}}" {{#if this.isKnown}}style="opacity:0.62;"{{/if}}>
+      <div class="ppdc-row r-{{this.rarity}}" data-schematic-row="1" data-search-hay="{{this.searchHay}}" style="{{#if this.isKnown}}opacity:0.62;{{/if}}{{#if this.hiddenBySearch}}display:none;{{/if}}">
         <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
         <div class="ppdc-row-main">
           <div class="ppdc-row-title">
@@ -63,12 +62,10 @@
         {{/if}}
       </div>
       {{/each}}
-      {{else}}
-      <div class="ppdc-empty">
+      <div class="ppdc-empty" data-schematic-empty="1" style="{{#if visibleCount}}display:none;{{/if}}">
         <i class="fa-solid fa-magnifying-glass"></i>
         <span>No recipes match your current search.</span>
       </div>
-      {{/if}}
     </div>
   </div>
 </div>

@@ -2,21 +2,25 @@
   {{!-- Top Sub-Navigation & Utility Actions --}}
   <div class="ppdc-action-bar">
     <div class="ppdc-sub-tabs" role="tablist">
+      {{#unless isGroupActor}}
       <button type="button" class="ppdc-sub-tab {{#if isRecipesTab}}active{{/if}}" data-ppdc-action="switchSubTab" data-subtab="recipes">
         <i class="fa-solid fa-scroll"></i>
         <span>{{localize "PPDC.SubTabs.Recipes"}}</span>
         <span class="ppdc-cnt">({{knownCount}})</span>
       </button>
+      {{/unless}}
       <button type="button" class="ppdc-sub-tab {{#if isComponentsTab}}active{{/if}}" data-ppdc-action="switchSubTab" data-subtab="components">
         <i class="fa-solid fa-vial"></i>
         <span>{{localize "PPDC.SubTabs.Components"}}</span>
         <span class="ppdc-cnt">({{totalComponentStacks}})</span>
       </button>
+      {{#unless isGroupActor}}
       <button type="button" class="ppdc-sub-tab {{#if isResearchTab}}active{{/if}}" data-ppdc-action="switchSubTab" data-subtab="research">
         <i class="fa-solid fa-microscope"></i>
         <span>{{localize "PPDC.SubTabs.Research"}}</span>
         <span class="ppdc-cnt">({{researchSlots.remaining}}/{{researchSlots.max}})</span>
       </button>
+      {{/unless}}
     </div>
 
     {{#if hasPartyGroup}}
@@ -28,7 +32,7 @@
     {{/if}}
 
     <div class="ppdc-action-right">
-      {{#if isOwner}}
+      {{#if (and isOwner (not isGroupActor))}}
       <button type="button" class="ppdc-btn primary" data-ppdc-action="openSchematicPicker">
         <i class="fa-solid fa-plus"></i> {{localize "PPDC.UI.LearnSchematic"}}
       </button>
@@ -155,11 +159,17 @@
             <a class="ppdc-content-link" data-ppdc-action="openCompendiumItem" data-uuid="{{selectedEntry.recipe.uuid}}">
               <i class="fa-solid fa-suitcase"></i> {{localize "PPDC.UI.OpenCompendiumItem"}}
             </a>
+            {{#if isOwner}}
+            <a class="ppdc-content-link" data-ppdc-action="shareSelectedRecipe" title="Share this recipe schematic with party members">
+              <i class="fa-solid fa-share-nodes"></i> Share
+            </a>
+            {{/if}}
           </div>
           <div class="ppdc-detail-meta">
             <span class="ppdc-pill"><span class="ppdc-rarity-text r-{{selectedEntry.recipe.rarity}}">{{selectedEntry.rarityLabel}}</span> • {{selectedEntry.recipe.itemType}}</span>
             <span class="ppdc-pill gold"><i class="fa-solid fa-fire-burner"></i> {{selectedEntry.workshopLabel}}</span>
             {{#if selectedEntry.recipe.attunement}}<span class="ppdc-pill">Requires Attunement</span>{{/if}}
+            {{#if selectedEntry.templateHint}}<span class="ppdc-pill party"><i class="fa-solid fa-wand-sparkles"></i> {{selectedEntry.templateHint}}</span>{{/if}}
             <span class="ppdc-pill">Source: {{selectedEntry.knowledge.sourceLabel}}</span>
           </div>
         </div>
@@ -229,7 +239,7 @@
         {{#if isOwner}}
         <div class="ppdc-craft-row">
           <button type="button" class="ppdc-btn primary ppdc-craft-main" data-ppdc-action="craftSelectedRecipe" {{#unless selectedEntry.evaluation.craftable}}disabled{{/unless}}>
-            <i class="fa-solid fa-hammer"></i> {{selectedEntry.craftButtonLabel}}
+            <i class="fa-solid {{#if selectedEntry.hasTemplateConfig}}fa-wand-magic-sparkles{{else}}fa-hammer{{/if}}"></i> {{selectedEntry.craftButtonLabel}}
           </button>
           {{#if selectedEntry.knowledge.removable}}
           <button type="button" class="ppdc-btn icon-only" data-ppdc-action="forgetSelectedRecipe" title="{{localize 'PPDC.UI.RemoveRecipe'}}">
@@ -300,13 +310,12 @@
   <div class="ppdc-table" style="flex:1;min-height:0;">
     <div class="ppdc-table-header">
       <i class="fa-solid fa-vial"></i>
-      <span>Monster Components ({{filteredComponents.length}})</span>
+      <span data-comp-visible-count="1">Monster Components ({{visibleComponentCount}})</span>
       <span class="ppdc-hdr-meta">Qty • Est. Value • Actions</span>
     </div>
     <div class="ppdc-table-body">
-      {{#if filteredComponents.length}}
       {{#each filteredComponents}}
-      <div class="ppdc-row r-{{this.rarity}}">
+      <div class="ppdc-row r-{{this.rarity}}" data-comp-row="1" data-search-hay="{{this.searchHay}}" style="{{#if this.hiddenBySearch}}display:none;{{/if}}">
         {{#if (and ../isOwner (not this.isPartyPool))}}
         <input type="checkbox" data-ppdc-comp-check="{{this.itemId}}" {{#if this.checked}}checked{{/if}} />
         {{else}}
@@ -318,6 +327,9 @@
             <a data-ppdc-action="openActorItem" data-actor-id="{{this.actorId}}" data-item-id="{{this.itemId}}" style="color:inherit;text-decoration:none;cursor:pointer;">{{this.name}}</a>
             <span class="ppdc-pill">×{{this.quantity}}</span>
             {{#if this.isPartyPool}}<span class="ppdc-pill party">{{localize "PPDC.UI.PartyBadge"}}</span>{{/if}}
+            {{#each this.traitLabels}}
+            <span class="ppdc-pill ok" style="font-size:10px;padding:0 5px;">{{this}}</span>
+            {{/each}}
           </div>
           <div class="ppdc-row-sub">
             <span class="ppdc-pill gold">{{this.categoryLabel}}</span>
@@ -328,23 +340,24 @@
           </div>
         </div>
         <div class="ppdc-row-actions">
+          <button type="button" class="ppdc-btn sm icon-only" data-ppdc-action="rollComponentPrice" data-actor-id="{{this.actorId}}" data-item-id="{{this.itemId}}" title="Roll Market Value (Appendix D, p. 380)">
+            <i class="fa-solid fa-dice"></i>
+          </button>
           <button type="button" class="ppdc-btn sm icon-only" data-ppdc-action="openActorItem" data-actor-id="{{this.actorId}}" data-item-id="{{this.itemId}}" title="Edit Component">
             <i class="fa-solid fa-pen-to-square"></i>
           </button>
-          {{#if (and ../isOwner (not this.isPartyPool))}}
-          <button type="button" class="ppdc-btn sm" data-ppdc-action="sendSingleComponent" data-item-id="{{this.itemId}}" title="Send to another character or Party Pool">
+          {{#if this.canSendFromRow}}
+          <button type="button" class="ppdc-btn sm" data-ppdc-action="sendSingleComponent" data-source-actor-id="{{this.actorId}}" data-item-id="{{this.itemId}}" title="Send to another character or Party Pool">
             <i class="fa-solid fa-paper-plane"></i> Send
           </button>
           {{/if}}
         </div>
       </div>
       {{/each}}
-      {{else}}
-      <div class="ppdc-empty">
+      <div class="ppdc-empty" data-comp-empty="1" style="{{#if visibleComponentCount}}display:none;{{/if}}">
         <i class="fa-solid fa-vial"></i>
         <span>{{localize "PPDC.UI.NoComponents"}}</span>
       </div>
-      {{/if}}
     </div>
   </div>
 
@@ -409,7 +422,9 @@
             {{#if this.creatureTypeLabel}}<span>• {{this.creatureTypeLabel}}</span>{{/if}}
             {{#if this.sourceMonster}}<span>• {{this.sourceMonster}}</span>{{/if}}
           </div>
-          {{#if this.unknownCount}}
+          {{#if this.isPending}}
+          <div class="ppdc-hint-line"><i class="fa-solid fa-hourglass-half"></i> Awaiting GM Research Decision...</div>
+          {{else if this.unknownCount}}
           <div class="ppdc-hint-line"><i class="fa-solid fa-sparkles"></i> {{this.unknownLabel}}</div>
           {{else}}
           <div class="ppdc-hint-line done"><i class="fa-solid fa-check"></i> {{localize "PPDC.UI.AllMatchingKnown"}}</div>
@@ -418,7 +433,9 @@
         <div class="ppdc-row-actions">
           {{#if ../isOwner}}
           <button type="button" class="ppdc-btn {{#if this.canResearch}}primary{{/if}}" data-ppdc-action="researchComponent" data-comp-key="{{this.key}}" {{#unless this.canResearch}}disabled{{/unless}}>
-            {{#if this.unknownCount}}
+            {{#if this.isPending}}
+              <i class="fa-solid fa-hourglass-half"></i> Pending...
+            {{else if this.unknownCount}}
               <i class="fa-solid fa-microscope"></i> {{localize "PPDC.UI.ResearchButton"}}
             {{else}}
               {{localize "PPDC.UI.ResearchComplete"}}

@@ -1,7 +1,7 @@
 // scripts/engine/transfer.js
 // Single & Bulk Monster Component sending between players and the Party Group Actor.
-// Modeled directly on the proven Easy Send 3-tier routing pattern (local owner -> active GM socket -> online owner socket)
-// with component-flag-aware stacking so components of different rarity/monster never accidentally merge.
+// Uses atomic batched EmbeddedDocument writes (1 delete batch + 1 update batch + 1 create batch per actor)
+// and component-flag-aware stacking so components of different rarity/monster/traits never merge.
 
 import { MODULE_ID, SOCKET_NAME, getRarityLabel } from '../constants.js';
 import { getPartyGroupActor, areComponentsStackCompatible, ensureComponentPouch } from './inventory.js';
@@ -38,7 +38,6 @@ export function getComponentRecipients(sourceActor) {
 
   const recipients = [];
 
-  // Put Party Group Actor first for fast party stashing!
   if (partyGroup && partyGroup.id !== sourceActor?.id) {
     recipients.push({
       actor: partyGroup,
@@ -65,7 +64,6 @@ export function getComponentRecipients(sourceActor) {
     });
   }
 
-  // Keep Party Group first, sort characters alphabetically
   const [first, ...rest] = recipients;
   if (first?.isPartyGroup) {
     rest.sort((a, b) => a.actor.name.localeCompare(b.actor.name));
@@ -77,12 +75,6 @@ export function getComponentRecipients(sourceActor) {
 
 /**
  * Request a single or bulk transfer of component items from `sourceActorId` to `targetActorId`.
- * @param {{
- *   sourceActorId: string,
- *   targetActorId: string,
- *   entries: Array<{ itemId: string, quantity: number }>,
- *   senderUserId?: string
- * }} payload
  */
 export async function requestBulkComponentTransfer(payload) {
   const sourceActor = game.actors.get(payload.sourceActorId);
@@ -150,10 +142,13 @@ export async function requestBulkComponentTransfer(payload) {
 }
 
 /**
- * Deduct multiple component entries from sourceActor and return cloned itemData payloads.
+ * Deduct multiple component entries from sourceActor in ONE batched delete + ONE batched update.
  */
 async function deductEntriesFromSource(sourceActor, entries) {
   const transferred = [];
+  const deleteIds = [];
+  const updates = [];
+
   for (const entry of entries) {
     const item = sourceActor.items.get(entry.itemId);
     if (!item) continue;
@@ -169,24 +164,37 @@ async function deductEntriesFromSource(sourceActor, entries) {
     }
 
     if (qty >= avail) {
-      await item.delete();
+      deleteIds.push(item.id);
     } else {
-      await item.update({ 'system.quantity': avail - qty });
+      updates.push({ _id: item.id, 'system.quantity': avail - qty });
     }
 
     transferred.push({ itemData: obj, quantity: qty });
   }
+
+  if (deleteIds.length > 0) {
+    await sourceActor.deleteEmbeddedDocuments('Item', deleteIds);
+  }
+  if (updates.length > 0) {
+    await sourceActor.updateEmbeddedDocuments('Item', updates);
+  }
+
   return transferred;
 }
 
 /**
  * Add an array of `{ itemData, quantity }` entries to targetActor's Monster Components Pouch
- * using component-safe stacking. Auto-creates the pouch if missing.
+ * using ONE batched update + ONE batched create, safely coalescing identical stacks!
  */
 export async function addTransferredEntriesToTarget(targetActor, transferredItems) {
   if (!targetActor || !transferredItems?.length) return;
   const pouch = await ensureComponentPouch(targetActor);
   const pouchId = pouch?.id ?? null;
+
+  // Track accumulated updates on existing items and pending new creates so duplicate stacks merge cleanly
+  const pendingQtyByItemId = new Map();
+  const updatesById = new Map();
+  const pendingCreates = [];
 
   for (const { itemData, quantity } of transferredItems) {
     const existing =
@@ -194,20 +202,38 @@ export async function addTransferredEntriesToTarget(targetActor, transferredItem
       targetActor.items.find(i => areComponentsStackCompatible(itemData, i));
 
     if (existing) {
-      const cur = Math.max(0, Math.floor(Number(existing.system?.quantity ?? 0)));
-      const update = { 'system.quantity': cur + quantity };
+      const baseQty = pendingQtyByItemId.has(existing.id)
+        ? pendingQtyByItemId.get(existing.id)
+        : Math.max(0, Math.floor(Number(existing.system?.quantity ?? 0)));
+      const nextQty = baseQty + quantity;
+      pendingQtyByItemId.set(existing.id, nextQty);
+
+      const upd = updatesById.get(existing.id) ?? { _id: existing.id };
+      upd['system.quantity'] = nextQty;
       if (pouchId && existing.system?.container !== pouchId) {
-        update['system.container'] = pouchId;
+        upd['system.container'] = pouchId;
       }
-      await existing.update(update);
+      updatesById.set(existing.id, upd);
     } else {
-      const clone = foundry.utils.deepClone(itemData);
-      if (pouchId) {
+      // Also check if an earlier entry in this same batch already queued an identical create!
+      const matchingPending = pendingCreates.find(p => areComponentsStackCompatible(itemData, p));
+      if (matchingPending) {
+        matchingPending.system.quantity = (matchingPending.system.quantity || 1) + quantity;
+      } else {
+        const clone = foundry.utils.deepClone(itemData);
         clone.system ??= {};
-        clone.system.container = pouchId;
+        clone.system.quantity = quantity;
+        if (pouchId) clone.system.container = pouchId;
+        pendingCreates.push(clone);
       }
-      await targetActor.createEmbeddedDocuments('Item', [clone]);
     }
+  }
+
+  if (updatesById.size > 0) {
+    await targetActor.updateEmbeddedDocuments('Item', [...updatesById.values()]);
+  }
+  if (pendingCreates.length > 0) {
+    await targetActor.createEmbeddedDocuments('Item', pendingCreates);
   }
 }
 

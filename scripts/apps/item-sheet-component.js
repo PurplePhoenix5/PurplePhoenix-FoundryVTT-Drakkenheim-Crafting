@@ -1,13 +1,15 @@
 // scripts/apps/item-sheet-component.js
 // Injects a clean, native Drakkenheim Monster Component editor block onto Loot Item Sheets
 // (works on BOTH Tidy 5e Item Sheets and default dnd5e v6 Item Sheets!) so Variant A components
-// can have their Rarity, Category, Subtype, Creature Type, and Source Monster adjusted in 1 click.
+// can have their Rarity, Category, Subtype, Creature Type, Source Monster, and Monster Traits
+// adjusted in 1 click, plus a 1-click Market Value Roller (Appendix D p. 380).
 
 import {
   MODULE_ID,
   RARITY_ORDER,
   COMPONENT_CATEGORIES,
   CREATURE_TYPES,
+  COMPONENT_TRAITS,
   estimateComponentValueGp,
   getRarityLabel
 } from '../constants.js';
@@ -25,7 +27,6 @@ export function injectComponentEditorOnItemSheet(app, element) {
 
   const flag = item.getFlag(MODULE_ID) || {};
   const isComponent = Boolean(flag.isComponent);
-  // Show automatically for existing components OR when editing in unlocked mode for GM/Owner
   if (!isComponent && !item.isOwner) return;
 
   const editable = Boolean(app.isEditable ?? item.isOwner);
@@ -34,6 +35,7 @@ export function injectComponentEditorOnItemSheet(app, element) {
   const rarity = flag.rarity || item.system?.rarity || 'uncommon';
   const creatureType = (flag.creatureType || '').toLowerCase();
   const sourceMonster = flag.sourceMonster || '';
+  const activeTraits = new Set(Array.isArray(flag.traits) ? flag.traits : []);
   const estValue = estimateComponentValueGp(rarity, creatureType);
 
   const catOptions = Object.values(COMPONENT_CATEGORIES)
@@ -56,6 +58,13 @@ export function injectComponentEditorOnItemSheet(app, element) {
       return `<option value="${ct}" ${ct === creatureType ? 'selected' : ''}>${lbl}</option>`;
     })
   ].join('');
+
+  const traitChecksHtml = COMPONENT_TRAITS.map(t => `
+    <label class="ppdc-pill" style="cursor:${editable ? 'pointer' : 'default'};gap:4px;padding:2px 7px;">
+      <input type="checkbox" data-ppdc-trait="${t.id}" ${activeTraits.has(t.id) ? 'checked' : ''} ${editable ? '' : 'disabled'} style="margin:0;" />
+      <span>${t.shortLabel}</span>
+    </label>
+  `).join('');
 
   const section = document.createElement('section');
   section.className = 'ppdc-root ppdc-item-section';
@@ -89,15 +98,20 @@ export function injectComponentEditorOnItemSheet(app, element) {
         <label>${game.i18n.localize('PPDC.ItemSheet.SourceMonster')}</label>
         <input type="text" class="ppdc-search-input" style="padding-left:8px;" data-ppdc-item-field="sourceMonster" value="${foundry.utils.escapeHTML(sourceMonster)}" placeholder="${game.i18n.localize('PPDC.ItemSheet.SourceMonsterPlaceholder')}" ${editable ? '' : 'disabled'} />
       </div>
+      <div class="ppdc-item-field" style="grid-column:1 / -1;">
+        <label>Special Monster Traits (for trait-gated recipes)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;">${traitChecksHtml}</div>
+      </div>
     </div>
-    <div style="font-size:11px;color:var(--ppdc-text-dim);display:flex;justify-content:space-between;">
+    <div style="font-size:11px;color:var(--ppdc-text-dim);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
       <span>${game.i18n.localize('PPDC.ItemSheet.EstimatedValue')}: <strong>~${estValue.toLocaleString()} GP</strong></span>
-      <span>Higher rarity automatically substitutes for lower rarity slots</span>
+      <button type="button" class="ppdc-btn sm" data-ppdc-roll-price="1" title="Roll Downtime Market Value (Appendix D, p. 380)">
+        <i class="fa-solid fa-dice"></i> Roll Price
+      </button>
     </div>
     ` : ''}
   `;
 
-  // Pick cleanest insertion point in Tidy5e Item Sheet or standard dnd5e Item Sheet
   const targetContainer =
     element.querySelector('[data-tab-contents-for="details"] .details-container') ||
     element.querySelector('[data-tab-contents-for="details"]') ||
@@ -109,6 +123,12 @@ export function injectComponentEditorOnItemSheet(app, element) {
   if (!targetContainer) return;
   targetContainer.prepend(section);
   applyTidyThemeToElement(section, item.actor ?? null);
+
+  section.querySelector('[data-ppdc-roll-price]')?.addEventListener('click', async ev => {
+    ev.preventDefault();
+    const { rollComponentMarketPrice } = await import('../engine/crafting.js');
+    await rollComponentMarketPrice(item);
+  });
 
   if (!editable) return;
 
@@ -141,6 +161,15 @@ export function injectComponentEditorOnItemSheet(app, element) {
       }
 
       await item.update(update);
+    });
+  });
+
+  section.querySelectorAll('[data-ppdc-trait]').forEach(chk => {
+    chk.addEventListener('change', async () => {
+      const checkedTraits = [...section.querySelectorAll('[data-ppdc-trait]:checked')]
+        .map(el => el.dataset.ppdcTrait)
+        .filter(Boolean);
+      await item.update({ [`flags.${MODULE_ID}.traits`]: checkedTraits });
     });
   });
 }

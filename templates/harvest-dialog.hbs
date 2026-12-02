@@ -21,6 +21,26 @@
     </button>
   </div>
 
+  {{#if missingHarvestTools}}
+  <div class="ppdc-notice warn" style="padding:5px 9px;font-size:11.5px;">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span><strong>Tool Warning:</strong> Neither the recipient nor the Party Pool has <em>Monster Harvesting Tools (50 GP)</em> in inventory (Appendix D, p. 378).</span>
+  </div>
+  {{/if}}
+
+  {{#if existingActorLockText}}
+  <div class="ppdc-notice warn" style="padding:5px 9px;font-size:11.5px;">
+    <i class="fa-solid fa-lock"></i>
+    <span>{{existingActorLockText}}</span>
+  </div>
+  {{/if}}
+
+  {{#if profile.cannotHarvestBlocked}}
+  <div class="ppdc-notice warn">
+    <i class="fa-solid fa-ban"></i>
+    <span>{{profile.cannotHarvestReason}}</span>
+  </div>
+  {{else}}
   <div class="ppdc-section-heading">
     <span>Harvestable Components ({{profile.parts.length}})</span>
     <span class="ppdc-heading-meta">{{localize "PPDC.Dialogs.HarvestRuleHint"}}</span>
@@ -28,19 +48,42 @@
 
   <div class="ppdc-harvest-grid">
     {{#each profile.parts}}
-    <div class="ppdc-harvest-card {{#if this.selected}}selected{{/if}}" data-action="selectPart" data-part-key="{{this.key}}" title="Click to select, double-click to harvest">
+    <div class="ppdc-harvest-card {{#if this.selected}}selected{{/if}} {{#if this.locked}}locked{{/if}}" data-action="selectPart" data-part-key="{{this.key}}" title="{{#if this.locked}}Locked (already harvested from this corpse){{else}}Click to select, double-click to harvest{{/if}}">
       <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
       <div class="ppdc-row-main">
-        <div class="ppdc-row-title" style="font-size:12px;">{{this.label}}</div>
+        <div class="ppdc-row-title" style="font-size:12px;">
+          <span>{{this.label}}</span>
+          {{#if this.locked}}<i class="fa-solid fa-lock" style="font-size:10px;color:var(--ppdc-warn-text);margin-left:auto;"></i>{{/if}}
+        </div>
         <div class="ppdc-row-sub">
           <span>{{this.categoryLabel}}</span>
           <span>• {{this.rarityLabel}}</span>
           {{#if this.vesselNote}}<span>• Req: {{this.vesselNote}}</span>{{/if}}
         </div>
+        {{#if this.harvestersText}}
+        <div style="font-size:10.5px;color:var(--ppdc-warn-text);margin-top:2px;">
+          <i class="fa-solid fa-user-check"></i> {{this.harvestersText}}
+        </div>
+        {{/if}}
       </div>
     </div>
     {{/each}}
   </div>
+  {{/if}}
+
+  {{#if profile.bonusDelerium}}
+  <div class="ppdc-banner-card" style="gap:10px;padding:6px 10px;">
+    <div style="font-size:11.5px;flex:1;">
+      <strong style="color:var(--ppdc-gold);"><i class="fa-solid fa-gem"></i> Bonus Delerium:</strong>
+      <span>{{profile.bonusDelerium.text}}</span>
+    </div>
+    {{#if profile.bonusDelerium.rollFormula}}
+    <button type="button" class="ppdc-btn gold-btn sm" data-action="rollBonusDelerium">
+      <i class="fa-solid fa-dice"></i> Roll ({{profile.bonusDelerium.rollFormula}})
+    </button>
+    {{/if}}
+  </div>
+  {{/if}}
 
   {{#if isAnimusSelected}}
   {{#if eligibleVessels.length}}
@@ -63,13 +106,18 @@
   {{/if}}
   {{/if}}
 
-  {{#if harvestedLog.length}}
-  <div class="ppdc-notice info" style="padding:5px 9px;font-size:11.5px;">
-    <i class="fa-solid fa-check"></i>
+  {{#if corpseEntries.length}}
+  <div class="ppdc-notice info" style="padding:5px 9px;font-size:11.5px;align-items:center;justify-content:space-between;">
     <span>
-      <strong>Harvested:</strong>
-      {{#each harvestedLog}}{{this.recipientName}} ({{this.partLabel}}){{#unless @last}}, {{/unless}}{{/each}}
+      <i class="fa-solid fa-check"></i>
+      <strong>Corpse Harvest Log:</strong>
+      {{#each corpseEntries}}{{this.actorName}} ({{this.partLabel}}){{#unless @last}}, {{/unless}}{{/each}}
     </span>
+    {{#if (and isGM hasTokenCorpse)}}
+    <button type="button" class="ppdc-btn sm" data-action="resetCorpse" title="Clear harvest locks on this corpse token">
+      <i class="fa-solid fa-rotate-left"></i> Reset Corpse
+    </button>
+    {{/if}}
   </div>
   {{/if}}
 
@@ -84,9 +132,12 @@
   {{/if}}
 
   {{#if isGM}}
-  <div class="ppdc-toolbar" style="gap:8px;padding:4px 8px;">
-    <span style="font-size:11px;color:var(--ppdc-text-dim);white-space:nowrap;">GM Off-Map Override:</span>
-    <select class="ppdc-select" style="flex:1;height:24px;font-size:11.5px;" data-action="selectCompendiumMonster">
+  <div class="ppdc-toolbar" style="gap:8px;padding:4px 8px;justify-content:space-between;">
+    <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;white-space:nowrap;" title="Allow duplicate body parts (e.g. 2 Minotaur Horns) or override Humanoid restriction">
+      <input type="checkbox" data-gm-override="1" {{#if gmOverride}}checked{{/if}} />
+      <span>GM Override (Allow Duplicate / Humanoid)</span>
+    </label>
+    <select class="ppdc-select" style="flex:1;max-width:260px;height:24px;font-size:11.5px;" data-action="selectCompendiumMonster">
       <option value="">— Switch to Compendium Monster —</option>
       {{#each compendiumMonsters}}
       <option value="{{this.uuid}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>

@@ -47,6 +47,20 @@ export const DELERIUM_ITEM_NAMES = {
 };
 
 /**
+ * Special Monster Traits required by specific Appendix E recipes
+ * (Bracers of Arc Lightning, Cold Snap Circlet, Mask of Monstrous Forms).
+ */
+export const COMPONENT_TRAITS = [
+  { id: 'lightning', label: 'Deals Lightning Damage', shortLabel: 'Lightning' },
+  { id: 'coldImmune', label: 'Cold Immune', shortLabel: 'Cold-Immune' },
+  { id: 'shapechanger', label: 'Shapechanger Trait', shortLabel: 'Shapechanger' }
+];
+
+export const COMPONENT_TRAIT_LABELS = Object.fromEntries(
+  COMPONENT_TRAITS.map(t => [t.id, t.shortLabel])
+);
+
+/**
  * Appendix D p. 380 — Component Base Price & Creature Type Price Multiplier
  */
 export const COMPONENT_BASE_PRICE_DESC = {
@@ -55,6 +69,14 @@ export const COMPONENT_BASE_PRICE_DESC = {
   rare: '3d6 × 200 GP (~2,100 GP)',
   veryRare: '1d6 × 2,000 GP (~7,000 GP)',
   legendary: '2d6 × 5,000 GP (~35,000 GP; CR 21+ Priceless)'
+};
+
+export const COMPONENT_ROLL_FORMULAS = {
+  common: { dice: '1d4', baseMult: 10, label: '1d4 × 10 GP' },
+  uncommon: { dice: '1d6', baseMult: 20, label: '1d6 × 20 GP' },
+  rare: { dice: '3d6', baseMult: 200, label: '3d6 × 200 GP' },
+  veryRare: { dice: '1d6', baseMult: 2000, label: '1d6 × 2,000 GP' },
+  legendary: { dice: '2d6', baseMult: 5000, label: '2d6 × 5,000 GP' }
 };
 
 export const COMPONENT_BASE_PRICE_AVG = {
@@ -103,6 +125,21 @@ export function estimateComponentValueGp(rarity, creatureType = '') {
   const base = COMPONENT_BASE_PRICE_AVG[rarity] ?? 70;
   const mult = CREATURE_TYPE_PRICE_MULT[String(creatureType).toLowerCase()] ?? 1;
   return Math.round(base * mult);
+}
+
+/**
+ * Build an HTML-safe Foundry @UUID[...] string for triple-brace {{{uuidLink}}} rendering
+ * without turning apostrophes (e.g. Champion's Weapon) into &#x27;.
+ */
+export function formatUuidLink(uuid, label) {
+  if (!uuid) return '';
+  const safeUuid = String(uuid).replace(/[\[\]<>"]/g, '');
+  const safeLabel = String(label || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\}/g, ')');
+  return `@UUID[${safeUuid}]{${safeLabel}}`;
 }
 
 /**

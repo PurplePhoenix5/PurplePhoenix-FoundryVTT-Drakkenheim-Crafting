@@ -5,6 +5,7 @@
 import {
   MODULE_ID,
   COMPONENT_BASE_PRICE_DESC,
+  COMPONENT_TRAIT_LABELS,
   estimateComponentValueGp,
   getCategoryLabel,
   getRarityLabel,
@@ -669,14 +670,26 @@ export const SPECIAL_KIT_ITEMS = [
 /**
  * Build standardized HTML description for a monster component item.
  */
-export function buildComponentDescription({ description, category, subtype, rarity, creatureType, sourceMonster }) {
+export function buildComponentDescription({
+  description,
+  category,
+  subtype,
+  rarity,
+  creatureType,
+  sourceMonster,
+  traits = []
+}) {
   const catLabel = getCategoryLabel(category);
   const subLabel = getSubtypeLabel(category, subtype);
   const rarLabel = getRarityLabel(rarity);
   const valueHint = COMPONENT_BASE_PRICE_DESC[rarity] ?? '';
   const sourceLine = sourceMonster ? `<p><strong>Source Monster:</strong> ${sourceMonster}</p>` : '';
   const typeLine = creatureType ? `<p><strong>Creature Type:</strong> ${creatureType.charAt(0).toUpperCase() + creatureType.slice(1)}</p>` : '';
-  return `<p>${description || 'A preserved monster component used for crafting magic items under the Monsters of Drakkenheim rules (Appendix D).'}</p><hr /><p><strong>Category:</strong> ${catLabel} (${subLabel})</p><p><strong>Component Rarity:</strong> ${rarLabel}</p>${typeLine}${sourceLine}<p><strong>Suggested Base Value:</strong> ${valueHint}</p>`;
+  const traitLabels = (Array.isArray(traits) ? traits : [])
+    .map(t => COMPONENT_TRAIT_LABELS[t] || t)
+    .filter(Boolean);
+  const traitLine = traitLabels.length ? `<p><strong>Monster Traits:</strong> ${traitLabels.join(', ')}</p>` : '';
+  return `<p>${description || 'A preserved monster component used for crafting magic items under the Monsters of Drakkenheim rules (Appendix D).'}</p><hr /><p><strong>Category:</strong> ${catLabel} (${subLabel})</p><p><strong>Component Rarity:</strong> ${rarLabel}</p>${typeLine}${sourceLine}${traitLine}<p><strong>Suggested Base Value:</strong> ${valueHint}</p>`;
 }
 
 /**
@@ -699,6 +712,8 @@ export function buildComponentItemData({
   rarity = 'uncommon',
   creatureType = '',
   sourceMonster = '',
+  sourceCr = null,
+  traits = [],
   quantity = 1,
   name = null,
   img = null,
@@ -709,6 +724,7 @@ export function buildComponentItemData({
   const finalSubtype = subtype || base.subtype;
   const finalCreatureType = (creatureType || base.creatureType || '').toLowerCase();
   const baseName = base?.name ?? getSubtypeLabel(finalCategory, finalSubtype);
+  const cleanTraits = [...new Set((Array.isArray(traits) ? traits : []).filter(Boolean))];
 
   let finalName = name;
   if (!finalName) {
@@ -737,7 +753,8 @@ export function buildComponentItemData({
           subtype: finalSubtype,
           rarity,
           creatureType: finalCreatureType,
-          sourceMonster
+          sourceMonster,
+          traits: cleanTraits
         })
       },
       quantity: Math.max(1, Number(quantity) || 1),
@@ -754,7 +771,9 @@ export function buildComponentItemData({
         subtype: finalSubtype,
         rarity,
         creatureType: finalCreatureType,
-        sourceMonster: sourceMonster || ''
+        sourceMonster: sourceMonster || '',
+        sourceCr: sourceCr !== null && sourceCr !== undefined ? Number(sourceCr) : null,
+        traits: cleanTraits
       }
     }
   };

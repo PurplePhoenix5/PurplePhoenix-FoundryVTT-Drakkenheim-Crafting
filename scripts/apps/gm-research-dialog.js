@@ -35,6 +35,7 @@ export class GMResearchDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     this.payload = payload;
     this.actor = game.actors.get(payload.actorId) ?? null;
     this.selectedRecipeId = payload.candidates?.[0]?.recipeId ?? null;
+    this._granted = false;
   }
 
   get title() {
@@ -87,6 +88,14 @@ export class GMResearchDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     applyTidyThemeToElement(this.element, this.actor);
   }
 
+  async _onClose(options) {
+    if (!this._granted) {
+      const { cancelGMResearchRequest } = await import('../engine/research.js');
+      await cancelGMResearchRequest(this.payload);
+    }
+    return super._onClose(options);
+  }
+
   static async #onOpenItem(event, target) {
     event.preventDefault();
     event.stopPropagation();
@@ -121,8 +130,10 @@ export class GMResearchDialog extends HandlebarsApplicationMixin(ApplicationV2) 
   }
 
   async #grant(recipeId) {
+    this._granted = true;
     const { resolveGMResearchGrant } = await import('../engine/research.js');
     await resolveGMResearchGrant({
+      requestId: this.payload.requestId,
       actorId: this.payload.actorId,
       recipeId,
       component: this.payload.component,

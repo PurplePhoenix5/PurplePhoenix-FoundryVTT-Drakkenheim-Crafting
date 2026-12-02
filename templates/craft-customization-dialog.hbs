@@ -1,0 +1,169 @@
+<div class="ppdc-modal-shell">
+<div class="ppdc-app-body">
+  {{!-- Recipe Summary Header --}}
+  <div class="ppdc-banner-card" style="justify-content:flex-start;gap:10px;">
+    <img class="ppdc-thumb r-{{recipe.rarity}}" src="{{recipe.img}}" alt="" />
+    <div style="flex:1;min-width:0;">
+      <div class="ppdc-banner-title">{{recipe.name}}</div>
+      <div class="ppdc-row-sub">
+        <span class="ppdc-rarity-text r-{{recipe.rarity}}">{{rarityLabel}}</span>
+        <span>• {{sublabel}}</span>
+      </div>
+    </div>
+  </div>
+
+  {{!-- Giant Femur Club Elemental Damage Selector --}}
+  {{#if isGiantFemur}}
+  <div class="ppdc-toolbar" style="justify-content:space-between;gap:8px;">
+    <span style="font-weight:700;font-size:12px;white-space:nowrap;"><i class="fa-solid fa-bolt" style="color:var(--ppdc-gold);"></i> Elemental Dust Damage:</span>
+    <select class="ppdc-select" style="flex:1;" data-femur-variant="1">
+      {{#each femurVariants}}
+      <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
+
+  {{!-- CASE 1: Weapon / Armor / Shield / Instrument / Ammo Base Item Picker --}}
+  {{#if isBasePicker}}
+  <div class="ppdc-toolbar" style="justify-content:space-between;gap:6px;">
+    <div class="ppdc-sub-tabs">
+      <button type="button" class="ppdc-sub-tab {{#if (eq baseSource 'workshop')}}active{{/if}}" data-action="switchBaseSource" data-source="workshop">
+        <i class="fa-solid fa-fire-burner"></i> Workshop SRD ({{workshopCount}})
+      </button>
+      <button type="button" class="ppdc-sub-tab {{#if (eq baseSource 'inventory')}}active{{/if}}" data-action="switchBaseSource" data-source="inventory">
+        <i class="fa-solid fa-sack-xmark"></i> Owned Inventory ({{inventoryCount}})
+      </button>
+    </div>
+    <div class="ppdc-search-wrap" style="max-width:210px;">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="ppdc-search-input" data-custom-search="1" value="{{search}}" placeholder="Filter base items..." />
+    </div>
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-anvil"></i>
+      <span>Select Mundane Base Item</span>
+      <span class="ppdc-hdr-meta">Enchantment applied automatically</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#if activeOptions.length}}
+      {{#each activeOptions}}
+      <div class="ppdc-row clickable {{#if this.selected}}selected{{/if}}" data-option-row="1" data-action="pickOptionRow" data-key="{{this.key}}" data-search-hay="{{this.searchHay}}" style="{{#if this.hiddenBySearch}}display:none;{{/if}}">
+        <input type="radio" name="ppdcBaseItem" {{#if this.selected}}checked{{/if}} style="pointer-events:none;" />
+        <img class="ppdc-thumb sm" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">{{this.name}}</div>
+          <div class="ppdc-row-sub">{{this.sub}}</div>
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-box-open"></i>
+        <span>No matching mundane base items in this source. Switch to Workshop SRD to use mundane gear supplied by the Workshop (Appendix D, p. 381).</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{!-- CASE 2: Spell Scroll Spell Picker --}}
+  {{#if isSpellScroll}}
+  <div class="ppdc-toolbar" style="justify-content:space-between;gap:6px;">
+    <div class="ppdc-rarity-filters">
+      {{#if (gt spellLevelPills.length 1)}}
+      <button type="button" class="ppdc-pill interactive {{#if (eq spellLevelFilter 'all')}}active{{/if}}" data-action="filterSpellLevel" data-level="all">All Levels</button>
+      {{/if}}
+      {{#each spellLevelPills}}
+      <button type="button" class="ppdc-pill interactive {{#if this.active}}active{{/if}}" data-action="filterSpellLevel" data-level="{{this.level}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+    <div class="ppdc-search-wrap" style="max-width:220px;">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="ppdc-search-input" data-custom-search="1" value="{{search}}" placeholder="Search spells..." autofocus />
+    </div>
+  </div>
+
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-scroll"></i>
+      <span>Select Spell to Inscribe ({{spellOptions.length}})</span>
+      <span class="ppdc-hdr-meta">Creates castable dnd5e scroll</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#if spellOptions.length}}
+      {{#each spellOptions}}
+      <div class="ppdc-row clickable {{#if this.selected}}selected{{/if}}" data-option-row="1" data-action="pickOptionRow" data-key="{{this.key}}" data-search-hay="{{this.searchHay}}" style="{{#if this.hiddenBySearch}}display:none;{{/if}}">
+        <input type="radio" name="ppdcScrollSpell" {{#if this.selected}}checked{{/if}} style="pointer-events:none;" />
+        <img class="ppdc-thumb sm" src="{{this.img}}" alt="" />
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">{{this.name}}</div>
+          <div class="ppdc-row-sub">{{this.sub}}</div>
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="ppdc-empty">
+        <i class="fa-solid fa-book"></i>
+        <span>No spells of this level found in loaded compendiums.</span>
+      </div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{!-- CASE 3: Potion of Resistance --}}
+  {{#if isResistancePotion}}
+  <div class="ppdc-table" style="flex:1;min-height:0;">
+    <div class="ppdc-table-header">
+      <i class="fa-solid fa-shield-heart"></i>
+      <span>Select Resistance Damage Type</span>
+    </div>
+    <div class="ppdc-table-body">
+      {{#each resistanceOptions}}
+      <div class="ppdc-row clickable {{#if this.selected}}selected{{/if}}" data-option-row="1" data-action="pickOptionRow" data-key="{{this.id}}" style="min-height:38px;">
+        <input type="radio" name="ppdcResistanceDmg" {{#if this.selected}}checked{{/if}} style="pointer-events:none;" />
+        <i class="{{this.icon}}" style="width:20px;text-align:center;color:var(--ppdc-gold);"></i>
+        <div class="ppdc-row-main">
+          <div class="ppdc-row-title">Potion of {{this.label}} Resistance</div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{!-- CASE 4: Manual of Occult Anatomy --}}
+  {{#if isManualOccult}}
+  <div class="ppdc-banner-card" style="flex-direction:column;align-items:stretch;gap:8px;">
+    <label style="font-weight:700;font-size:12.5px;">Select Studied Creature Type:</label>
+    <select class="ppdc-select" style="height:32px;font-size:13px;" data-occult-creature="1">
+      {{#each creatureOptions}}
+      <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+      {{/each}}
+    </select>
+    <div class="ppdc-banner-desc">Grants its bonus to checks, attacks, and spell save DCs when studying or fighting creatures of the chosen type.</div>
+  </div>
+  {{/if}}
+
+  {{!-- CASE 5: Mask of Monstrous Forms --}}
+  {{#if isMonstrousMask}}
+  <div class="ppdc-banner-card" style="flex-direction:column;align-items:stretch;gap:8px;">
+    <label style="font-weight:700;font-size:12.5px;">Bound Monstrosity Form (from Skull Component):</label>
+    <input type="text" class="ppdc-search-input" style="padding-left:10px;height:32px;font-size:13px;" data-monstrous-form="1" value="{{monstrosityForm}}" placeholder="e.g. Manticore, Chimera, Owlbear..." />
+    <div class="ppdc-banner-desc">The Monstrosity skull used to craft the mask determines the form assumed when using its Shapechange property.</div>
+  </div>
+  {{/if}}
+</div>
+
+<div class="ppdc-app-footer">
+  <button type="button" class="ppdc-btn" data-action="closeDialog">
+    <i class="fa-solid fa-xmark"></i> {{localize "PPDC.UI.Cancel"}}
+  </button>
+  <button type="button" class="ppdc-btn primary" data-action="confirmCraft" {{#unless canConfirm}}disabled{{/unless}}>
+    <i class="fa-solid fa-hammer"></i> Forge Item (Consume {{consumedCount}} Components)
+  </button>
+</div>
+</div>

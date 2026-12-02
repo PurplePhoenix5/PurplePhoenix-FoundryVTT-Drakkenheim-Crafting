@@ -99,11 +99,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.a9ld4WgNddS9rP5A',
     img: 'icons/weapons/swords/sword-flanged-lightning.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Any Melee)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'lEYy6DaVdGuHO4Va',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM'],
+      defaultBaseItem: 'longsword',
+      sublabel: 'Any Melee Weapon'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Celestial Dust', category: 'dust', subtypes: ['celestialDust'] },
@@ -124,7 +132,12 @@ export const RECIPES = [
     componentRarity: 'rare',
     attunement: true,
     slots: [
-      { label: 'Animus from a creature dealing Lightning damage (e.g., Blue Dragon)', category: 'animus', note: 'Must deal Lightning damage (GM verification)' },
+      {
+        label: 'Animus from a creature dealing Lightning damage (e.g., Blue Dragon)',
+        category: 'animus',
+        traits: ['lightning'],
+        note: 'Requires Lightning-damage trait (auto-tagged on harvest or toggleable on item sheet)'
+      },
       { label: 'Elemental Dust', category: 'dust', subtypes: ['elementalDust'] },
       { label: 'Elemental Fluid', category: 'fluid', subtypes: ['elementalFluid'] },
       { label: 'Contaminated Ichor', category: 'fluid', subtypes: ['contaminatedIchor'] },
@@ -138,11 +151,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.DPDHIpGBisEfAZUx',
     img: 'modules/drakkenheim-monsters/assets/icons/champions-weapon.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Any)',
     rarity: 'uncommon',
     workshopRarity: 'uncommon',
     componentRarity: 'uncommon',
     attunement: false,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'eLexGoJwQVFPfD11',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM', 'simpleR', 'martialR'],
+      defaultBaseItem: 'longsword',
+      sublabel: 'Any Simple or Martial Weapon'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Any Bones', category: 'bones' },
@@ -166,7 +187,7 @@ export const RECIPES = [
       { label: 'Undead Dust', category: 'dust', subtypes: ['undeadDust'] },
       { label: 'Elemental Fluid', category: 'fluid', subtypes: ['elementalFluid'] },
       { label: 'Hair from a Fiend', category: 'hair', subtypes: ['hair'], creatureTypes: ['fiend'] },
-      { label: 'Scales from a Blue or Bronze Dragon', category: 'hide', subtypes: ['scales'], creatureTypes: ['dragon'], monsters: ['blue dragon', 'bronze dragon'] }
+      { label: 'Scales from a Blue or Bronze Dragon', category: 'hide', subtypes: ['scales'], creatureTypes: ['dragon'], monsters: ['blue dragon', 'bronze dragon', 'minazorond'] }
     ]
   },
   {
@@ -221,7 +242,15 @@ export const RECIPES = [
       { label: 'Animus from an Elemental', category: 'animus', creatureTypes: ['elemental'] },
       { label: 'Ribs from an Undead', category: 'bones', subtypes: ['ribs'], creatureTypes: ['undead'] },
       { label: 'Contaminated Ichor', category: 'fluid', subtypes: ['contaminatedIchor'] },
-      { label: 'Heart from a White/Silver Dragon, Winter Troll, or Cold-Immune Monster', category: 'organs', subtypes: ['heart'], note: 'Must be from a Cold-Immune creature (GM verification)' }
+      {
+        label: 'Heart from a White/Silver Dragon, Winter Troll, or Cold-Immune Monster',
+        category: 'organs',
+        subtypes: ['heart'],
+        traits: ['coldImmune'],
+        monsters: ['white dragon', 'silver dragon', 'winter troll'],
+        matchTraitOrMonster: true,
+        note: 'Requires Cold-Immune trait or White/Silver Dragon / Winter Troll (auto-tagged on harvest)'
+      }
     ]
   },
   {
@@ -249,11 +278,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.erxRUvC6v8fglMw2',
     img: 'modules/drakkenheim-monsters/assets/icons/crimson-blade.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Any Melee)',
     rarity: 'veryRare',
     workshopRarity: 'veryRare',
     componentRarity: 'veryRare',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '8go5FbQ1n8EtQUzt',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM'],
+      defaultBaseItem: 'rapier',
+      sublabel: 'Any Melee Weapon'
+    },
     slots: [
       { label: 'Undead Animus from a Sanguine Witch', category: 'animus', creatureTypes: ['undead'], monsters: ['sanguine witch'], allowLowerRarity: true },
       { label: 'Undead Dust from any Vampire', category: 'dust', subtypes: ['undeadDust'], monsters: ['vampire'], allowLowerRarity: true },
@@ -268,11 +305,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.xWNW8PE8pfHZuzrA',
     img: 'modules/drakkenheim-monsters/assets/icons/dazing-hammer.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Hammer / Bludgeon)',
     rarity: 'uncommon',
     workshopRarity: 'uncommon',
     componentRarity: 'uncommon',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'zEShy4yA1d2NtdMP',
+      baseType: 'weapon',
+      baseItems: ['lighthammer', 'warhammer', 'maul', 'mace', 'club', 'greatclub'],
+      defaultBaseItem: 'warhammer',
+      sublabel: 'Any Hammer or Bludgeoning Weapon'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Skull from a Giant', category: 'bones', subtypes: ['skull'], creatureTypes: ['giant'] },
@@ -330,7 +375,7 @@ export const RECIPES = [
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Bones from a Giant', category: 'bones', creatureTypes: ['giant'] },
-      { label: 'Dust from an Elemental or Fey', category: 'dust', subtypes: ['elementalDust', 'feyDust'], creatureTypes: ['elemental', 'fey'] }
+      { label: 'Dust from an Elemental or Fey', category: 'dust', subtypes: ['dust', 'elementalDust', 'feyDust'], creatureTypes: ['elemental', 'fey'] }
     ]
   },
   {
@@ -355,11 +400,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.4ETD2uWHPA4T4IRh',
     img: 'modules/drakkenheim-monsters/assets/icons/frozen-armor.webp',
-    itemType: 'Armor',
+    itemType: 'Armor (Any)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'MAvKIS4GXumRQFA5',
+      baseType: 'equipment',
+      categories: ['light', 'medium', 'heavy'],
+      defaultBaseItem: 'halfplate',
+      sublabel: 'Any Light, Medium, or Heavy Armor'
+    },
     slots: [
       { label: 'Animus from a Frost Giant', category: 'animus', creatureTypes: ['giant'], monsters: ['frost giant'], allowLowerRarity: true },
       { label: 'Elemental Dust', category: 'dust', subtypes: ['elementalDust'] },
@@ -380,7 +433,7 @@ export const RECIPES = [
     attunement: true,
     slots: [
       { label: 'Undead Animus from a Wraith', category: 'animus', creatureTypes: ['undead'], monsters: ['wraith'], allowLowerRarity: true },
-      { label: 'Skull from a Dryad', category: 'bones', subtypes: ['skull'], monsters: ['dryad'], allowLowerRarity: true },
+      { label: 'Skull (or Stem) from a Dryad', category: 'bones', subtypes: ['skull', 'bones', 'stem'], monsters: ['dryad'], allowLowerRarity: true },
       { label: 'Undead Dust', category: 'dust', subtypes: ['undeadDust'] },
       { label: 'Ectoplasm', category: 'fluid', subtypes: ['ectoplasm'] },
       { label: 'Monster Blood from an Undead', category: 'fluid', subtypes: ['monsterBlood'], creatureTypes: ['undead'] },
@@ -393,12 +446,27 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.MGIkck4yNNJpOSYF',
     img: 'modules/drakkenheim-monsters/assets/icons/giant-femur-club.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Greatclub)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
     attunement: true,
     note: 'Elemental Dust determines extra damage type (e.g. Storm Troll = Lightning, Eldritch Troll = Necrotic).',
+    templateConfig: {
+      kind: 'giantFemur',
+      baseType: 'weapon',
+      baseItems: ['greatclub', 'club', 'maul', 'warhammer'],
+      defaultBaseItem: 'greatclub',
+      sublabel: 'Club / Greatclub + Elemental Damage Type',
+      variants: [
+        { id: 'lightning', label: 'Lightning — Shocking (+2d6 Lightning, e.g. Storm Troll)', profileId: 'gCVi74gJCwytSPRT' },
+        { id: 'necrotic', label: 'Necrotic — Eldritch (+2d6 Necrotic, e.g. Eldritch Troll)', profileId: 'W8MzoPZuwcK6FjOo' },
+        { id: 'fire', label: 'Fire — Fiery (+2d6 Fire, e.g. Magma Troll)', profileId: '5uw7gUYzTV7c73uE' },
+        { id: 'cold', label: 'Cold — Freezing (+2d6 Cold, e.g. Winter Troll)', profileId: 'jifbuwyHausFtlsN' },
+        { id: 'acid', label: 'Acid — Acidic (+2d6 Acid)', profileId: 'VjtO4DzNS5ja6MY4' },
+        { id: 'poison', label: 'Poison — Poisonous (+2d6 Poison, e.g. Fungus Troll)', profileId: 'xhJLj8orlYRTDwE4' }
+      ]
+    },
     slots: [
       { label: 'Giant Animus from a Troll', category: 'animus', creatureTypes: ['giant'], monsters: ['troll'], allowLowerRarity: true },
       { label: 'Skull from a Troll', category: 'bones', subtypes: ['skull'], monsters: ['troll'], allowLowerRarity: true },
@@ -454,11 +522,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.wiSk7rdkYAZLph9l',
     img: 'modules/drakkenheim-monsters/assets/icons/hag-stitched-troll-leather-armor.webp',
-    itemType: 'Armor',
+    itemType: 'Armor (Light / Medium)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '2ROk1rTqudXxXU6B',
+      baseType: 'equipment',
+      categories: ['light', 'medium'],
+      defaultBaseItem: 'studded',
+      sublabel: 'Light or Medium Armor'
+    },
     slots: [
       { label: 'Animus from a Giant', category: 'animus', creatureTypes: ['giant'] },
       { label: 'Skull from a Troll (1 of 2)', category: 'bones', subtypes: ['skull'], monsters: ['troll'], allowLowerRarity: true },
@@ -474,11 +550,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.UWbbDR4bQzI8pA1q',
     img: 'modules/drakkenheim-monsters/assets/icons/hammer-of-chaos.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Martial Melee)',
     rarity: 'legendary',
     workshopRarity: 'legendary',
     componentRarity: 'legendary',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'R1l2qg0H2iDEAucX',
+      baseType: 'weapon',
+      categories: ['martialM'],
+      defaultBaseItem: 'warhammer',
+      sublabel: 'Any Martial Melee Weapon'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Spine from a Dragon', category: 'bones', subtypes: ['spine'], creatureTypes: ['dragon'] },
@@ -514,12 +598,20 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.x8lzD0SevX3P3mPX',
     img: 'modules/drakkenheim-monsters/assets/icons/heart-string-harp.webp',
-    itemType: 'Instrument',
+    itemType: 'Instrument (Any)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
     attunement: true,
     note: 'At the GM’s option, Fey hair may need to be willingly gifted rather than harvested.',
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'cI6PhMR4OGi6VoCJ',
+      baseType: 'tool',
+      categories: ['music'],
+      defaultBaseItem: 'lyre',
+      sublabel: 'Any Musical Instrument'
+    },
     slots: [
       { label: 'Fey Animus', category: 'animus', creatureTypes: ['fey'] },
       { label: 'Hair from a Fey', category: 'hair', subtypes: ['hair'], creatureTypes: ['fey'] },
@@ -552,11 +644,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.h3IjCxkmRNyAnYCg',
     img: 'modules/drakkenheim-monsters/assets/icons/inexhaustible-armor.webp',
-    itemType: 'Armor',
+    itemType: 'Armor (Any)',
     rarity: 'veryRare',
     workshopRarity: 'veryRare',
     componentRarity: 'veryRare',
-    attunement: false,
+    attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'oCO29u0ZLydO2NTE',
+      baseType: 'equipment',
+      categories: ['light', 'medium', 'heavy'],
+      defaultBaseItem: 'plate',
+      sublabel: 'Any Light, Medium, or Heavy Armor'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Chemical Solution from a Construct', category: 'fluid', subtypes: ['chemicalSolution'], creatureTypes: ['construct'] },
@@ -571,11 +671,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.GDBSNXV8Ho1oCKCl',
     img: 'icons/weapons/crossbows/crossbow-ornamental-winged.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Crossbow)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
     attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'RYtNn2iPhPQlGCRb',
+      baseType: 'weapon',
+      baseItems: ['lightcrossbow', 'handcrossbow', 'heavycrossbow'],
+      defaultBaseItem: 'heavycrossbow',
+      sublabel: 'Any Crossbow (Hand, Light, or Heavy)'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Chemical Solution', category: 'fluid', subtypes: ['chemicalSolution'] },
@@ -611,11 +719,17 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.HdtlkWJ161ZJRDT3',
     img: 'modules/drakkenheim-monsters/assets/icons/manual-of-occult-anatomy.webp',
-    itemType: 'Wondrous Item',
+    itemType: 'Wondrous Item (Tome)',
     rarity: rar,
     workshopRarity: rar,
     componentRarity: rar,
     attunement: true,
+    templateConfig: {
+      kind: 'manualOccult',
+      bonus: idx + 1,
+      profileId: ['rcwE5BnZipl6GMp2', 'wTSNc2sRYanpPrew', 'NO5cEWQUwfbzFy4r'][idx],
+      sublabel: `Select Studied Creature Type (+${idx + 1} Tome)`
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Draconic Dust', category: 'dust', subtypes: ['draconicDust'] },
@@ -636,8 +750,18 @@ export const RECIPES = [
     componentRarity: 'rare',
     attunement: true,
     note: 'The Monstrosity skull determines the shapechange form.',
+    templateConfig: {
+      kind: 'monstrousMask',
+      skullSlotIndex: 1,
+      sublabel: 'Record Monstrosity Shapechange Form'
+    },
     slots: [
-      { label: 'Animus from a Shapechanger creature', category: 'animus', note: 'Must have Shapechanger trait (GM verification)' },
+      {
+        label: 'Animus from a Shapechanger creature',
+        category: 'animus',
+        traits: ['shapechanger'],
+        note: 'Requires Shapechanger trait (auto-tagged on harvest or toggleable on item sheet)'
+      },
       { label: 'Skull of a Monstrosity', category: 'bones', subtypes: ['skull'], creatureTypes: ['monstrosity'] },
       { label: 'Aberrant Dust', category: 'dust', subtypes: ['aberrantDust'] },
       { label: 'Acidic Bile', category: 'fluid', subtypes: ['acidicBile'] },
@@ -652,11 +776,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.U1x7AFxZTHUVcE5b',
     img: 'modules/drakkenheim-monsters/assets/icons/monster-hunters-weapon.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Any)',
     rarity: rar,
     workshopRarity: rar,
     componentRarity: rar,
     attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: ['g9BPG8hY4qQQTHxP', 'AucUwz05HgBQkhuB', 'bEYanqpWsvzTE4NF'][idx],
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM', 'simpleR', 'martialR'],
+      defaultBaseItem: 'longbow',
+      sublabel: 'Any Simple or Martial Weapon'
+    },
     slots: [
       { label: 'Any Animus', category: 'animus' },
       { label: 'Sap', category: 'fluid', subtypes: ['sap'] },
@@ -671,11 +803,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.Ducwx0AyK76XbkjL',
     img: 'modules/drakkenheim-monsters/assets/icons/necromancers-armor.webp',
-    itemType: 'Armor',
+    itemType: 'Armor (Light)',
     rarity: 'rare',
     workshopRarity: 'rare',
     componentRarity: 'rare',
     attunement: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'O9NefS4RcJoQPZqq',
+      baseType: 'equipment',
+      categories: ['light'],
+      defaultBaseItem: 'studded',
+      sublabel: 'Any Light Armor'
+    },
     slots: [
       { label: 'Undead Animus', category: 'animus', creatureTypes: ['undead'] },
       { label: 'Ribs', category: 'bones', subtypes: ['ribs'] },
@@ -715,12 +855,11 @@ export const RECIPES = [
     workshopRarity: 'uncommon',
     componentRarity: 'uncommon',
     attunement: false,
-    distinctMonsters: true,
     slots: [
       { label: 'Any Animus from an Elemental', category: 'animus', creatureTypes: ['elemental'] },
       { label: 'Elemental Dust', category: 'dust', subtypes: ['elementalDust'] },
-      { label: 'Elemental Fluid (1 of 2, different Elemental)', category: 'fluid', subtypes: ['elementalFluid'] },
-      { label: 'Elemental Fluid (2 of 2, different Elemental)', category: 'fluid', subtypes: ['elementalFluid'] }
+      { label: 'Elemental Fluid (1 of 2, different Elemental)', category: 'fluid', subtypes: ['elementalFluid'], creatureTypes: ['elemental'], distinctGroup: 'elementalFluid' },
+      { label: 'Elemental Fluid (2 of 2, different Elemental)', category: 'fluid', subtypes: ['elementalFluid'], creatureTypes: ['elemental'], distinctGroup: 'elementalFluid' }
     ]
   },
   {
@@ -877,11 +1016,19 @@ export const RECIPES = [
     sourcePack: 'mod',
     uuid: 'Compendium.drakkenheim-monsters.items.Item.V43MzYGux5zAQZPo',
     img: 'modules/drakkenheim-monsters/assets/icons/sword-between-worlds.webp',
-    itemType: 'Weapon',
+    itemType: 'Weapon (Melee)',
     rarity: 'veryRare',
     workshopRarity: 'veryRare',
     componentRarity: 'veryRare',
     attunement: false,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'O4l16zw7C7sk43JW',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM'],
+      defaultBaseItem: 'longsword',
+      sublabel: 'Any Melee Weapon'
+    },
     slots: [
       { label: 'Aberration Animus', category: 'animus', creatureTypes: ['aberration'] },
       { label: 'Skull, Spine, or Ribs from an Aberration', category: 'bones', subtypes: ['skull', 'spine', 'ribs'], creatureTypes: ['aberration'] },
@@ -940,9 +1087,15 @@ export const RECIPES = [
     workshopRarity: 'legendary',
     componentRarity: 'legendary',
     attunement: false,
-    note: 'At the GM’s discretion, any Legendary Construct Animus may substitute for The Algorithm.',
+    note: 'At the GM’s discretion, any Legendary Construct Animus may substitute for The Algorithm (configurable in Module Settings).',
     slots: [
-      { label: 'Animus from The Algorithm (or Legendary Construct)', category: 'animus', creatureTypes: ['construct'], monsters: ['algorithm'] },
+      {
+        label: 'Animus from The Algorithm (or Legendary Construct)',
+        category: 'animus',
+        creatureTypes: ['construct'],
+        monsters: ['algorithm'],
+        allowConstructFallbackSetting: true
+      },
       { label: 'Plates from a Construct', category: 'hide', subtypes: ['plates'], creatureTypes: ['construct'] },
       { label: 'Any Needles', category: 'naturalWeapons', subtypes: ['needles'] },
       { label: 'Eye from a Construct', category: 'organs', subtypes: ['eyes'], creatureTypes: ['construct'] }
@@ -1055,6 +1208,14 @@ export const RECIPES = [
     componentRarity: 'rare',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '6JbAzK6YBkyx73iy',
+      baseType: 'equipment',
+      categories: ['light', 'medium', 'heavy'],
+      defaultBaseItem: 'breastplate',
+      sublabel: 'Any Light, Medium, or Heavy Armor'
+    },
     slots: [
       { label: 'Any Rare Animus', category: 'animus' },
       { label: 'Any Rare Bones', category: 'bones' },
@@ -1075,6 +1236,14 @@ export const RECIPES = [
     componentRarity: 'veryRare',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 's6yzQ9QFFOgfttAH',
+      baseType: 'equipment',
+      categories: ['light', 'medium', 'heavy'],
+      defaultBaseItem: 'halfplate',
+      sublabel: 'Any Light, Medium, or Heavy Armor'
+    },
     slots: [
       { label: 'Any Very Rare Animus', category: 'animus' },
       { label: 'Any Very Rare Bones', category: 'bones' },
@@ -1095,6 +1264,14 @@ export const RECIPES = [
     componentRarity: 'legendary',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'eyS8vFIbKlo0Sbci',
+      baseType: 'equipment',
+      categories: ['light', 'medium', 'heavy'],
+      defaultBaseItem: 'plate',
+      sublabel: 'Any Light, Medium, or Heavy Armor'
+    },
     slots: [
       { label: 'Any Legendary Animus', category: 'animus' },
       { label: 'Any Legendary Bones', category: 'bones' },
@@ -1182,6 +1359,10 @@ export const RECIPES = [
     workshopRarity: 'uncommon',
     componentRarity: 'uncommon',
     attunement: false,
+    templateConfig: {
+      kind: 'resistancePotion',
+      sublabel: 'Select Damage Resistance Type'
+    },
     slots: [
       { label: 'Any Uncommon Animus', category: 'animus' },
       { label: 'Any Uncommon Elemental Fluid', category: 'fluid', subtypes: ['elementalFluid'] },
@@ -1201,6 +1382,14 @@ export const RECIPES = [
     componentRarity: 'uncommon',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '9X6TAHEQJAzN96cl',
+      baseType: 'equipment',
+      categories: ['shield'],
+      defaultBaseItem: 'shield',
+      sublabel: 'Any Shield'
+    },
     slots: [
       { label: 'Any Uncommon Animus', category: 'animus' },
       { label: 'Any Uncommon Bones', category: 'bones' },
@@ -1220,6 +1409,14 @@ export const RECIPES = [
     componentRarity: 'rare',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '86wCNLX808Ta78E8',
+      baseType: 'equipment',
+      categories: ['shield'],
+      defaultBaseItem: 'shield',
+      sublabel: 'Any Shield'
+    },
     slots: [
       { label: 'Any Rare Animus', category: 'animus' },
       { label: 'Any Rare Bones', category: 'bones' },
@@ -1239,6 +1436,14 @@ export const RECIPES = [
     componentRarity: 'veryRare',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'wLuGENzFYPzafiq7',
+      baseType: 'equipment',
+      categories: ['shield'],
+      defaultBaseItem: 'shield',
+      sublabel: 'Any Shield'
+    },
     slots: [
       { label: 'Any Very Rare Animus', category: 'animus' },
       { label: 'Any Very Rare Bones', category: 'bones' },
@@ -1257,6 +1462,11 @@ export const RECIPES = [
     workshopRarity: 'common',
     componentRarity: 'common',
     attunement: false,
+    templateConfig: {
+      kind: 'spellScroll',
+      levels: [0, 1],
+      sublabel: 'Select Cantrip or 1st-Level Spell'
+    },
     slots: [
       { label: 'Any Common Animus', category: 'animus' },
       { label: 'Any Common Fluid', category: 'fluid' },
@@ -1274,6 +1484,11 @@ export const RECIPES = [
     workshopRarity: 'uncommon',
     componentRarity: 'uncommon',
     attunement: false,
+    templateConfig: {
+      kind: 'spellScroll',
+      levels: [2, 3],
+      sublabel: 'Select 2nd- or 3rd-Level Spell'
+    },
     slots: [
       { label: 'Any Uncommon Animus', category: 'animus' },
       { label: 'Any Uncommon Fluid', category: 'fluid' },
@@ -1291,6 +1506,11 @@ export const RECIPES = [
     workshopRarity: 'rare',
     componentRarity: 'rare',
     attunement: false,
+    templateConfig: {
+      kind: 'spellScroll',
+      levels: [4, 5],
+      sublabel: 'Select 4th- or 5th-Level Spell'
+    },
     slots: [
       { label: 'Any Rare Animus', category: 'animus' },
       { label: 'Any Rare Fluid', category: 'fluid' },
@@ -1308,6 +1528,11 @@ export const RECIPES = [
     workshopRarity: 'veryRare',
     componentRarity: 'veryRare',
     attunement: false,
+    templateConfig: {
+      kind: 'spellScroll',
+      levels: [6, 7, 8],
+      sublabel: 'Select 6th-, 7th-, or 8th-Level Spell'
+    },
     slots: [
       { label: 'Any Very Rare Animus', category: 'animus' },
       { label: 'Any Very Rare Fluid', category: 'fluid' },
@@ -1325,6 +1550,11 @@ export const RECIPES = [
     workshopRarity: 'legendary',
     componentRarity: 'legendary',
     attunement: false,
+    templateConfig: {
+      kind: 'spellScroll',
+      levels: [9],
+      sublabel: 'Select 9th-Level Spell'
+    },
     slots: [
       { label: 'Any Legendary Animus', category: 'animus' },
       { label: 'Any Legendary Fluid', category: 'fluid' },
@@ -1343,6 +1573,14 @@ export const RECIPES = [
     componentRarity: 'uncommon',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '8Fd1n2gyqFB5lLKd',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM', 'simpleR', 'martialR'],
+      defaultBaseItem: 'longsword',
+      sublabel: 'Any Simple or Martial Weapon'
+    },
     slots: [
       { label: 'Any Uncommon Animus', category: 'animus' },
       { label: 'Any Uncommon Bones', category: 'bones' },
@@ -1362,6 +1600,14 @@ export const RECIPES = [
     componentRarity: 'rare',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'mYkdLd1Ym0LZHNtF',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM', 'simpleR', 'martialR'],
+      defaultBaseItem: 'longsword',
+      sublabel: 'Any Simple or Martial Weapon'
+    },
     slots: [
       { label: 'Any Rare Animus', category: 'animus' },
       { label: 'Any Rare Bones', category: 'bones' },
@@ -1381,6 +1627,14 @@ export const RECIPES = [
     componentRarity: 'veryRare',
     attunement: false,
     distinctMonsters: true,
+    templateConfig: {
+      kind: 'enchant',
+      profileId: 'rg5pxhmtyQXBw86a',
+      baseType: 'weapon',
+      categories: ['simpleM', 'martialM', 'simpleR', 'martialR'],
+      defaultBaseItem: 'greatsword',
+      sublabel: 'Any Simple or Martial Weapon'
+    },
     slots: [
       { label: 'Any Very Rare Animus', category: 'animus' },
       { label: 'Any Very Rare Bones', category: 'bones' },
@@ -1400,6 +1654,14 @@ export const RECIPES = [
     componentRarity: 'uncommon',
     attunement: false,
     note: 'Basic Recipe unlocked by Tinker’s Tools (Appendix D, p. 378).',
+    templateConfig: {
+      kind: 'enchant',
+      profileId: '08fHYdssxOSTW2nC',
+      baseType: 'consumable',
+      categories: ['ammo'],
+      defaultBaseItem: 'arrow',
+      sublabel: 'Any Ammunition (Arrows, Bolts, Bullets, Needles)'
+    },
     slots: [
       { label: 'Any Uncommon Animus', category: 'animus' },
       { label: 'Any Uncommon Bones', category: 'bones' },

@@ -1,11 +1,13 @@
 // scripts/engine/inventory.js
-// Reads & normalizes Monster Components, Delerium crystals, and Animus Vessels
-// from a character Actor and (optionally) the configured dnd5e Group Actor Party Pool.
+// Reads & normalizes Monster Components, Delerium crystals, Animus Vessels,
+// Monster Harvesting Tools, and multi-denomination currency from a character Actor
+// and (optionally) the configured dnd5e Group Actor Party Pool.
 
 import {
   MODULE_ID,
   RARITY_INDEX,
   DELERIUM_ITEM_NAMES,
+  COMPONENT_TRAIT_LABELS,
   estimateComponentValueGp,
   getCategoryLabel,
   getRarityLabel,
@@ -141,38 +143,49 @@ export function getPartyGroupActor() {
  * Extract normalized Monster Component metadata from a Foundry Item (or null if not a component).
  * Also recognizes official Eldritch Lily from drakkenheim-monsters as a Plant Flower organ!
  *
- * @param {Item} item
+ * @param {Item|object} item
+ * @param {object} [rawData] Optional raw creation payload (e.g. from preCreateItem)
  * @returns {object|null}
  */
-export function getComponentMetadata(item) {
-  if (!item) return null;
-  const flag = item.getFlag?.(MODULE_ID) ?? item.flags?.[MODULE_ID];
+export function getComponentMetadata(item, rawData = null) {
+  if (!item && !rawData) return null;
+  const flag =
+    item?.getFlag?.(MODULE_ID) ??
+    item?.flags?.[MODULE_ID] ??
+    rawData?.flags?.[MODULE_ID];
 
   if (flag?.isComponent) {
     const category = flag.category || 'organs';
     const subtype = flag.subtype || (category === 'animus' ? (flag.creatureType || 'any') : category);
-    const rarity = flag.rarity || item.system?.rarity || 'uncommon';
+    const rarity = flag.rarity || item?.system?.rarity || rawData?.system?.rarity || 'uncommon';
     const creatureType = String(flag.creatureType || (category === 'animus' && subtype !== 'any' ? subtype : '')).toLowerCase();
     const sourceMonster = String(flag.sourceMonster || '').trim();
+    const traits = Array.isArray(flag.traits) ? [...new Set(flag.traits.filter(Boolean))] : [];
+    const sourceCr = flag.sourceCr !== undefined && flag.sourceCr !== null ? Number(flag.sourceCr) : null;
     return {
       isComponent: true,
       category,
       subtype,
       rarity: RARITY_INDEX[rarity] !== undefined ? rarity : 'uncommon',
       creatureType,
-      sourceMonster
+      sourceMonster,
+      sourceCr: Number.isFinite(sourceCr) ? sourceCr : null,
+      traits
     };
   }
 
+  const itemName = item?.name || rawData?.name || '';
   // Native recognition for official drakkenheim-monsters Eldritch Lily (used by Aqua Expurgo)
-  if (item.name?.toLowerCase().includes('eldritch lily')) {
+  if (itemName.toLowerCase().includes('eldritch lily')) {
     return {
       isComponent: true,
       category: 'organs',
       subtype: 'flower',
-      rarity: item.system?.rarity || 'rare',
+      rarity: item?.system?.rarity || rawData?.system?.rarity || 'rare',
       creatureType: 'plant',
-      sourceMonster: 'Eldritch Lily'
+      sourceMonster: 'Eldritch Lily',
+      sourceCr: null,
+      traits: []
     };
   }
 
@@ -194,11 +207,15 @@ export function getActorComponents(actor, isPartyPool = false) {
     const qty = Math.max(0, Math.floor(Number(item.system?.quantity ?? 1)));
     if (qty <= 0) continue;
 
+    const traits = meta.traits || [];
+    const traitLabels = traits.map(t => COMPONENT_TRAIT_LABELS[t] || t).filter(Boolean);
+
     results.push({
       key: `${actor.id}.${item.id}`,
       itemId: item.id,
       actorId: actor.id,
       actorName: actor.name,
+      isActorOwner: Boolean(actor.isOwner),
       isPartyPool,
       item,
       name: item.name,
@@ -216,6 +233,9 @@ export function getActorComponents(actor, isPartyPool = false) {
         ? meta.creatureType.charAt(0).toUpperCase() + meta.creatureType.slice(1)
         : '',
       sourceMonster: meta.sourceMonster,
+      sourceCr: meta.sourceCr,
+      traits,
+      traitLabels,
       estimatedValueGp: estimateComponentValueGp(meta.rarity, meta.creatureType)
     });
   }
@@ -283,12 +303,6 @@ export function getAnimusVesselInfo(item) {
 /**
  * Find all eligible Animus Vessels & Delerium crystals of `minRarity` or higher across
  * `recipientActor` (and optionally the Party Group Actor and/or a secondary player actor).
- * Sorted so exact-rarity matches and owned inventory appear first.
- *
- * @param {Actor|null} recipientActor
- * @param {string} minRarity
- * @param {{ includePartyPool?: boolean, extraActor?: Actor|null }} [options]
- * @returns {Array<object>}
  */
 export function getEligibleAnimusVessels(recipientActor, minRarity = 'common', { includePartyPool = true, extraActor = null } = {}) {
   const minRank = RARITY_INDEX[minRarity] ?? 0;
@@ -337,7 +351,6 @@ export function getEligibleAnimusVessels(recipientActor, minRarity = 'common', {
     }
   }
 
-  // Exact rarity first, then recipient's own inventory before party pool, then Empty Vessel before Delerium
   results.sort((a, b) => {
     if (a.rarityRank !== b.rarityRank) return a.rarityRank - b.rarityRank;
     if (a.isPartyPool !== b.isPartyPool) return a.isPartyPool ? 1 : -1;
@@ -349,9 +362,32 @@ export function getEligibleAnimusVessels(recipientActor, minRarity = 'common', {
 }
 
 /**
+ * Check whether `actor` (or the Party Group Actor / extraActor) carries Monster Harvesting Tools (Appendix D p. 378).
+ */
+export function hasMonsterHarvestingTools(actor, { includePartyPool = true, extraActor = null } = {}) {
+  const checkSingle = a => {
+    if (!a?.items) return false;
+    return a.items.some(item => {
+      const qty = Math.max(0, Math.floor(Number(item.system?.quantity ?? 1)));
+      if (qty <= 0) return false;
+      const flag = item.getFlag?.(MODULE_ID) ?? item.flags?.[MODULE_ID];
+      if (flag?.isHarvestKit) return true;
+      const n = (item.name || '').toLowerCase();
+      return n.includes('harvesting tools') || n.includes('harvesting kit') || n.includes('monster harvesting');
+    });
+  };
+
+  if (checkSingle(actor)) return true;
+  if (extraActor && checkSingle(extraActor)) return true;
+  if (includePartyPool) {
+    const party = getPartyGroupActor();
+    if (party && checkSingle(party)) return true;
+  }
+  return false;
+}
+
+/**
  * Summarize official Delerium crystals and Empty Animus Vessels available in the pool.
- * @param {Actor} actor
- * @param {boolean} includePartyPool
  */
 export function getDeleriumAndVessels(actor, includePartyPool = false) {
   const actors = [actor];
@@ -388,19 +424,132 @@ export function getDeleriumAndVessels(actor, includePartyPool = false) {
 }
 
 /**
+ * Compute total wealth in copper pieces (1 GP = 100 CP) across PP, GP, EP, SP, CP.
+ */
+export function getActorWealthCp(actor) {
+  const cur = actor?.system?.currency || {};
+  return (
+    Math.max(0, Math.floor(Number(cur.pp ?? 0))) * 1000 +
+    Math.max(0, Math.floor(Number(cur.gp ?? 0))) * 100 +
+    Math.max(0, Math.floor(Number(cur.ep ?? 0))) * 50 +
+    Math.max(0, Math.floor(Number(cur.sp ?? 0))) * 10 +
+    Math.max(0, Math.floor(Number(cur.cp ?? 0)))
+  );
+}
+
+/**
+ * Deduct `costGp` from an actor's currency across all D&D 5e coin denominations (PP/GP/EP/SP/CP),
+ * automatically making change when e.g. paying 5,000 GP from 500 PP.
+ * @returns {Promise<boolean>} true if actor had sufficient wealth and was updated.
+ */
+export async function deductActorCurrencyGp(actor, costGp) {
+  const costCp = Math.round(Number(costGp || 0) * 100);
+  if (costCp <= 0) return true;
+  if (!actor) return false;
+
+  const cur = actor.system?.currency || {};
+  let pp = Math.max(0, Math.floor(Number(cur.pp ?? 0)));
+  let gp = Math.max(0, Math.floor(Number(cur.gp ?? 0)));
+  let ep = Math.max(0, Math.floor(Number(cur.ep ?? 0)));
+  let sp = Math.max(0, Math.floor(Number(cur.sp ?? 0)));
+  let cp = Math.max(0, Math.floor(Number(cur.cp ?? 0)));
+
+  const totalCp = pp * 1000 + gp * 100 + ep * 50 + sp * 10 + cp;
+  if (totalCp < costCp) return false;
+
+  let rem = costCp;
+
+  // 1. Spend direct GP first (most natural for schematic prices)
+  const useGp = Math.min(gp, Math.floor(rem / 100));
+  gp -= useGp;
+  rem -= useGp * 100;
+
+  // 2. Spend smaller coins (EP -> SP -> CP) if needed
+  if (rem > 0) {
+    const useEp = Math.min(ep, Math.floor(rem / 50));
+    ep -= useEp;
+    rem -= useEp * 50;
+  }
+  if (rem > 0) {
+    const useSp = Math.min(sp, Math.floor(rem / 10));
+    sp -= useSp;
+    rem -= useSp * 10;
+  }
+  if (rem > 0) {
+    const useCp = Math.min(cp, rem);
+    cp -= useCp;
+    rem -= useCp;
+  }
+
+  // 3. Spend PP if needed
+  if (rem > 0) {
+    const usePp = Math.min(pp, Math.floor(rem / 1000));
+    pp -= usePp;
+    rem -= usePp * 1000;
+  }
+
+  // 4. If fractional remainder still exists, break 1 larger coin and return exact change
+  if (rem > 0) {
+    if (sp * 10 >= rem && sp > 0) {
+      const needed = Math.ceil(rem / 10);
+      sp -= needed;
+      cp += needed * 10 - rem;
+      rem = 0;
+    } else if (ep * 50 >= rem && ep > 0) {
+      const needed = Math.ceil(rem / 50);
+      ep -= needed;
+      let change = needed * 50 - rem;
+      sp += Math.floor(change / 10);
+      cp += change % 10;
+      rem = 0;
+    } else if (gp * 100 >= rem && gp > 0) {
+      const needed = Math.ceil(rem / 100);
+      gp -= needed;
+      let change = needed * 100 - rem;
+      sp += Math.floor(change / 10);
+      cp += change % 10;
+      rem = 0;
+    } else {
+      // Consolidate remaining pool and make exact change
+      const poolAfter = pp * 1000 + gp * 100 + ep * 50 + sp * 10 + cp - rem;
+      pp = Math.floor(poolAfter / 1000);
+      let left = poolAfter % 1000;
+      gp = Math.floor(left / 100);
+      left %= 100;
+      ep = 0;
+      sp = Math.floor(left / 10);
+      cp = left % 10;
+      rem = 0;
+    }
+  }
+
+  await actor.update({
+    'system.currency.pp': pp,
+    'system.currency.gp': gp,
+    'system.currency.ep': ep,
+    'system.currency.sp': sp,
+    'system.currency.cp': cp
+  });
+  return true;
+}
+
+/**
  * Check whether two component items have identical Drakkenheim component metadata
- * (safe for stacking on transfer without losing rarity/sourceMonster/creatureType!).
+ * (safe for stacking on transfer/harvest without losing rarity/sourceMonster/creatureType/traits!).
  */
 export function areComponentsStackCompatible(itemDataA, itemB) {
   const fA = itemDataA?.flags?.[MODULE_ID];
-  const fB = itemB?.flags?.[MODULE_ID];
+  const fB = itemB?.getFlag?.(MODULE_ID) ?? itemB?.flags?.[MODULE_ID];
   if (!fA?.isComponent || !fB?.isComponent) return false;
+  const traitsA = [...new Set((Array.isArray(fA.traits) ? fA.traits : []).filter(Boolean))].sort().join(',');
+  const traitsB = [...new Set((Array.isArray(fB.traits) ? fB.traits : []).filter(Boolean))].sort().join(',');
   return (
     (itemDataA.name || '') === (itemB.name || '') &&
     (fA.category || '') === (fB.category || '') &&
     (fA.subtype || '') === (fB.subtype || '') &&
     (fA.rarity || '') === (fB.rarity || '') &&
     (fA.creatureType || '').toLowerCase() === (fB.creatureType || '').toLowerCase() &&
-    (fA.sourceMonster || '').trim().toLowerCase() === (fB.sourceMonster || '').trim().toLowerCase()
+    (fA.sourceMonster || '').trim().toLowerCase() === (fB.sourceMonster || '').trim().toLowerCase() &&
+    traitsA === traitsB
   );
 }

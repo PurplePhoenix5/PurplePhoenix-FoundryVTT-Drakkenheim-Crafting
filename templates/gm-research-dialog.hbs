@@ -15,7 +15,7 @@
     </div>
     <div class="ppdc-table-body">
       {{#each candidates}}
-      <label class="ppdc-row clickable r-{{this.rarity}} {{#if this.selected}}selected{{/if}}" data-action="pickCandidate" data-recipe-id="{{this.id}}">
+      <div class="ppdc-row clickable r-{{this.rarity}} {{#if this.selected}}selected{{/if}}" data-action="pickCandidate" data-recipe-id="{{this.id}}">
         <input type="radio" name="gmResearchRecipe" value="{{this.id}}" {{#if this.selected}}checked{{/if}} />
         <img class="ppdc-thumb r-{{this.rarity}}" src="{{this.img}}" alt="" />
         <div class="ppdc-row-main">
@@ -30,7 +30,7 @@
           </div>
         </div>
         <span class="ppdc-pill {{#if this.matchedCount}}warn{{/if}}">{{this.matchedCount}} / {{this.totalSlots}}</span>
-      </label>
+      </div>
       {{/each}}
     </div>
   </div>

@@ -20,8 +20,8 @@
     <div class="ppdc-table-body" style="max-height:290px;">
       {{#if candidates.length}}
       {{#each candidates}}
-      <label class="ppdc-row clickable r-{{this.rarity}} {{#if this.checked}}selected{{/if}}">
-        <input type="checkbox" data-action="toggleUnit" data-unit-id="{{this.unitId}}" {{#if this.checked}}checked{{/if}} {{#if this.disabled}}disabled{{/if}} />
+      <div class="ppdc-row clickable r-{{this.rarity}} {{#if this.checked}}selected{{/if}}" {{#unless this.disabled}}data-action="toggleUnit" data-unit-id="{{this.unitId}}"{{/unless}} {{#if this.disabled}}style="opacity:0.55;cursor:not-allowed;"{{/if}}>
+        <input type="checkbox" {{#if this.checked}}checked{{/if}} {{#if this.disabled}}disabled{{/if}} style="pointer-events:none;" />
         <img class="ppdc-thumb sm r-{{this.rarity}}" src="{{this.img}}" alt="" />
         <div class="ppdc-row-main">
           <div class="ppdc-row-title" style="font-size:12.5px;">
@@ -33,7 +33,7 @@
             <span>• {{this.categoryLabel}}</span>
           </div>
         </div>
-      </label>
+      </div>
       {{/each}}
       {{else}}
       <div class="ppdc-empty">

@@ -77,6 +77,10 @@
         "Name": "Allow Players to Harvest Tokens",
         "Hint": "When enabled, players can click Harvest Token and click a monster token on the canvas to choose a component to harvest into their Monster Components Pouch."
       },
+      "AllowAlgorithmSubstitute": {
+        "Name": "Time Dilation Medallion: Allow Legendary Construct Substitute",
+        "Hint": "Per the official Appendix E footnote, allows any Legendary Construct Animus to substitute for The Algorithm when crafting the Time Dilation Medallion."
+      },
       "ComponentPouchName": {
         "Name": "Monster Components Pouch Name",
         "Hint": "Default container name automatically created in a character's or party's inventory to hold all monster components."

@@ -1153,6 +1153,17 @@
   );
 }
 
+.ppdc-harvest-card.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.ppdc-harvest-card.locked:hover {
+  border-color: var(--ppdc-border);
+  background: var(--ppdc-surface-card);
+}
+
 /* Recipient Picker (Send Dialog) */
 .ppdc-recipient-list {
   display: grid;

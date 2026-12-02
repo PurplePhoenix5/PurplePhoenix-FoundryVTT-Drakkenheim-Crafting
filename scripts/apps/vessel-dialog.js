@@ -1,5 +1,5 @@
 // scripts/apps/vessel-dialog.js
-// Animus Vessel Crafting Dialog (Appendix D p. 379: combine 3 components of matching rarity -> 1 Empty Animus Vessel).
+// Animus Vessel Crafting Dialog (Appendix D p. 379: combine 3 non-Animus components of matching rarity -> 1 Empty Animus Vessel).
 
 import { MODULE_ID, RARITY_ORDER, RARITY_INDEX, getRarityLabel } from '../constants.js';
 import { getAvailableComponents } from '../engine/inventory.js';
@@ -44,10 +44,11 @@ export class VesselCraftingDialog extends HandlebarsApplicationMixin(Application
     const allComps = getAvailableComponents(this.actor, includeParty);
     const minRank = RARITY_INDEX[this.targetRarity] ?? 1;
 
-    // Expand stack quantities into individual selectable units (capped reasonably at 3 per stack)
+    // Appendix D p. 379: "combining any three OTHER components of the same rarity" -> exclude Animus!
     this._unitMap.clear();
     const candidates = [];
     for (const c of allComps) {
+      if (c.category === 'animus') continue;
       if (c.rarityRank < minRank) continue;
       const copies = Math.min(c.quantity, 3);
       for (let idx = 0; idx < copies; idx++) {
@@ -68,7 +69,6 @@ export class VesselCraftingDialog extends HandlebarsApplicationMixin(Application
       }
     }
 
-    // Prune stale selections
     for (const u of [...this.selectedUnits]) {
       if (!this._unitMap.has(u)) this.selectedUnits.delete(u);
     }

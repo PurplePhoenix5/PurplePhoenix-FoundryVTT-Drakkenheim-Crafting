@@ -17,11 +17,12 @@ Designed to feel 100% native to Foundry VTT, D&D 5e, and Tidy 5e Sheets — auto
 
 ## Features
 
-### 1. Recipes & One-Click Crafting
+### 1. Recipes, Exact Matching & True Magic Item Crafting
 - **78 Official Recipes:** All 54 official *Monsters of Drakkenheim* magic items (58 tiered entries including *Manual of Occult Anatomy +1/+2/+3* and *Monster Hunter's Weapon +1/+2/+3*) linked directly to `drakkenheim-monsters.items` via compendium UUID, plus all 20 official Appendix E & Basic Recipes SRD entries (*Potion of Healing* tiers, *Potion of Resistance*, *Spell Scrolls*, *+1/+2/+3 Weapons/Armor/Shields*, *+1 Ammunition*).
+- **Template & Variant Crafting Window (36 Recipes):** Crafting any Weapon, Armor, Shield, Crossbow, Instrument, Ammunition, *Spell Scroll*, *Potion of Resistance*, *Giant Femur Club*, *Manual of Occult Anatomy*, or *Mask of Monstrous Forms* opens a native configuration window to pick the mundane base item (supplied free by the Workshop or from inventory), spell, or variant — automatically applying `dnd5e` v6 Enchantments or `createScrollFromSpell` so a complete, ready-to-equip item is created.
 - **Automatic Tool Proficiencies (p. 378):** All 17 Artisan's Tools automatically unlock their corresponding Basic Recipes directly from `actor.system.tools`.
-- **Smart Component Matching:** Automatically matches components by category, subtype, creature type, and named monster — supporting higher-rarity substitution (`↑ Sub`), named-monster lower-rarity exceptions (p. 378), *different monsters* warnings, and manual slot selection dropdowns.
-- **Resizable Split View:** Drag the vertical handle between *Ready to Craft* and *Missing Components* (persists across reloads; double-click to reset).
+- **Exact Bipartite Component Matcher & Trait Gating:** Uses an exact solver across categories, subtypes, creature types, named monsters (including boss aliases like *Minazorond*), and monster traits (`Lightning`, `Cold-Immune`, `Shapechanger`), with higher-rarity substitution (`↑ Sub`), named-monster lower-rarity exceptions (p. 378), `distinctMonsters` / `distinctGroup` checks, and 1-click conflict-swapping slot dropdowns.
+- **Resizable Split View & Schematic Sharing:** Drag the vertical handle between *Ready to Craft* and *Missing Components*, and share learned schematics with party members in 1 click.
 - **Non-Blocking Workshop Warning:** Displays a clear warning when the configured Party Workshop tier is lower than required without hard-blocking crafting.
 
 ### 2. Frictionless Schematic Learning
